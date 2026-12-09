@@ -26,6 +26,7 @@ export default function Home() {
 
   return (
     <FlatList
+      style={{ backgroundColor: C.white }}
       data={items}
       keyExtractor={(p) => String(p.id)}
       ListHeaderComponent={
@@ -45,10 +46,13 @@ export default function Home() {
               ))}
             </View>
           </View>
-          <Text style={[T.h2, { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 4 }]}>많이 찾는 영양제</Text>
+          <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 4, gap: 2 }}>
+            <Text style={T.h2}>많이 찾는 영양제</Text>
+            <Text style={T.caption}>식약처 신고 성분 확인 완료 상품</Text>
+          </View>
         </View>
       }
-      renderItem={({ item }) => <ProductRow p={item} onPress={() => router.push(`/product/${item.id}`)} />}
+      renderItem={({ item, index }) => <ProductRow rank={index + 1} p={item} onPress={() => router.push(`/product/${item.id}`)} />}
     />
   );
 }

@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform, View } from 'react-native';
 import { CartProvider } from '@/lib/cart';
 import { C } from '@/lib/theme';
 import { track } from '@/lib/track';
@@ -11,6 +12,9 @@ export default function RootLayout() {
   }, []);
   return (
     <CartProvider>
+      {/* 웹(PC)에서는 모바일 폭으로 가운데 정렬 */}
+      <View style={{ flex: 1, backgroundColor: '#eef0ef' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: Platform.OS === 'web' ? 520 : undefined, alignSelf: 'center', backgroundColor: C.white }}>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -30,6 +34,8 @@ export default function RootLayout() {
         <Stack.Screen name="done" options={{ title: '안내', headerBackVisible: false }} />
         <Stack.Screen name="admin" options={{ title: '약사 콘솔' }} />
       </Stack>
+      </View>
+      </View>
     </CartProvider>
   );
 }

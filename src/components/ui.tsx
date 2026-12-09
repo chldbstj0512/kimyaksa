@@ -40,14 +40,15 @@ export function ProductThumb({ p, size = 72 }: { p: Product; size?: number }) {
   );
 }
 
-export function ProductRow({ p, onPress, right }: { p: Product; onPress?: () => void; right?: React.ReactNode }) {
+export function ProductRow({ p, onPress, right, rank }: { p: Product; onPress?: () => void; right?: React.ReactNode; rank?: number }) {
   return (
-    <Pressable onPress={onPress} style={s.row} accessibilityRole="button">
+    <Pressable onPress={onPress} style={({ pressed }) => [s.row, pressed && { backgroundColor: C.bg }]} accessibilityRole="button">
+      <View style={{ width: 20, alignItems: 'center' }}>{rank != null && <Text style={[s.rank, rank > 3 && { color: C.muted }]}>{rank}</Text>}</View>
       <ProductThumb p={p} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={T.caption}>{p.brand}</Text>
         <Text style={[T.body, { fontWeight: '500' }]} numberOfLines={2}>{p.name}</Text>
-        <Text style={[T.body, { fontWeight: '700' }]}>{won(priceOf(p))}</Text>
+        <Text style={[T.body, { fontWeight: '800', marginTop: 2 }]}>{won(priceOf(p))}</Text>
       </View>
       {right}
     </Pressable>
@@ -63,6 +64,7 @@ const s = StyleSheet.create({
   bannerText: { color: C.greenDark, fontSize: 13, fontWeight: '500' },
   btn: { minHeight: 52, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   btnText: { fontSize: 16, fontWeight: '700' },
-  row: { flexDirection: 'row', gap: 12, paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: C.line, alignItems: 'center', backgroundColor: C.white },
+  rank: { fontSize: 16, fontWeight: '800', color: C.green },
+  row: { flexDirection: 'row', gap: 12, paddingVertical: 14, paddingLeft: 8, paddingRight: 16, borderBottomWidth: 1, borderColor: C.line, alignItems: 'center', backgroundColor: C.white },
   bottom: { padding: 16, paddingBottom: 24, gap: 8, borderTopWidth: 1, borderColor: C.line, backgroundColor: C.white },
 });

@@ -21,20 +21,29 @@ export function useSession() {
   return { session, ready };
 }
 
-/** 카카오 로그인. 웹은 페이지 이동, 앱은 인앱 브라우저 후 코드 교환 */
+/** 로그인 없이 채팅을 쓰도록 익명 계정을 만들어 둠 (Supabase 익명 로그인) */
+export async function ensureSession() {
+  const { data } = await supabase.auth.getSession();
+  if (data.session) return data.session;
+  const { data: anon, error } = await supabase.auth.signInAnonymously();
+  if (error) throw error;
+  return anon.session;
+}
+
+/** 카카오 로그인. 익명으로 쓰던 중이면 같은 계정에 카카오를 연결해 채팅·장바구니 기록을 유지 */
 export async function signInWithKakao(next: string) {
-  if (Platform.OS === 'web') {
-    await supabase.auth.signInWithOAuth({
-      provider: 'kakao',
-      options: { redirectTo: `${window.location.origin}${next}` },
-    });
+  const { data: cur } = await supabase.auth.getSession();
+  const anonymous = !!cur.session?.user.is_anonymous;
+  const web = Platform.OS === 'web';
+  const redirectTo = web ? `${window.location.origin}${next}` : Linking.createURL(next);
+  const opts = { redirectTo, skipBrowserRedirect: !web };
+  const { data, error } = anonymous
+    ? await supabase.auth.linkIdentity({ provider: 'kakao', options: opts })
+    : await supabase.auth.signInWithOAuth({ provider: 'kakao', options: opts });
+  if (web) {
+    if (error) throw error;
     return;
   }
-  const redirectTo = Linking.createURL(next);
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'kakao',
-    options: { redirectTo, skipBrowserRedirect: true },
-  });
   if (error || !data.url) throw error ?? new Error('로그인 주소를 만들지 못했어요');
   const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
   if (res.type === 'success') {

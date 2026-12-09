@@ -1,8 +1,8 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BottomBar, Btn, OpenBanner } from '@/components/ui';
-import { useSession } from '@/lib/auth';
+import { signInWithKakao, useSession } from '@/lib/auth';
 import { useCart } from '@/lib/cart';
 import { priceOf, supabase, won } from '@/lib/supabase';
 import { C, T } from '@/lib/theme';
@@ -21,8 +21,11 @@ export default function Order() {
     track('view_order', { total });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const { pay: resume } = useLocalSearchParams<{ pay?: string }>();
+  const loggedIn = !!session && !session.user.is_anonymous;
+
   // 핵심 지표: 결제 버튼 클릭 = 사전주문 1건 (실제 결제 없음)
-  const pay = async () => {
+  const record = async () => {
     await supabase.from('preorders').insert({
       user_id: session?.user.id ?? null,
       session_id: await getSessionId(),
@@ -30,9 +33,19 @@ export default function Order() {
       items: cart.items.map((x) => ({ product_id: x.product.id, qty: x.qty, price: priceOf(x.product) })),
       source: 'v1.0',
     });
-    track('pay_click', { total, count });
+    track('pay_done', { total, count });
     router.replace('/done');
   };
+
+  // 결제하기 → 카카오 로그인(처음 한 번) → 돌아오면 바로 기록
+  const pay = async () => {
+    track('pay_click', { total, count, loggedIn });
+    if (loggedIn) return record();
+    await signInWithKakao('/order?pay=1');
+  };
+  useEffect(() => {
+    if (resume === '1' && loggedIn && cart.items.length) record();
+  }, [resume, loggedIn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <View style={{ flex: 1 }}>
@@ -65,6 +78,7 @@ export default function Order() {
         <Text style={[T.caption, { padding: 16 }]}>주문 내용을 확인했으며, 결제에 동의합니다.</Text>
       </ScrollView>
       <BottomBar>
+        {!loggedIn && <Text style={[T.caption, { textAlign: 'center' }]}>결제하기를 누르면 카카오로 3초 만에 로그인해요</Text>}
         <Btn label="결제하기" onPress={pay} />
       </BottomBar>
     </View>

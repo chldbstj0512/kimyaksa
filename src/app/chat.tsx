@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { Btn } from '@/components/ui';
-import { useSession } from '@/lib/auth';
+import { ensureSession, useSession } from '@/lib/auth';
 import { useCart } from '@/lib/cart';
 import { supabase, won, type Overlap } from '@/lib/supabase';
 import { C, T } from '@/lib/theme';
@@ -24,7 +24,7 @@ export default function Chat() {
   const scroll = useRef<ScrollViewInstance>(null);
 
   useEffect(() => {
-    if (ready && !session) router.replace({ pathname: '/login', params: { next: '/chat' } });
+    if (ready && !session) ensureSession().catch(() => {});
   }, [ready, session]);
 
   const send = useCallback(
@@ -51,7 +51,7 @@ export default function Chat() {
       const names = snapshot.map((x) => `「${x.name}」`).join('와 ');
       const ing = overlaps.map((o) => o.ingredient).join('·') || '겹치는 성분';
       await supabase.from('messages').insert([
-        { conversation_id: conv.id, sender: 'user', type: 'text', body: { text: '주문한 영양제, 같이 먹어도 괜찮은지 약사님께 물어볼게요' } },
+        { conversation_id: conv.id, sender: 'user', type: 'text', body: { text: '장바구니에서 겹치는 영양제를 빼고 싶어요' } },
         { conversation_id: conv.id, sender: 'agent', type: 'steps', body: { title: '3단계 완료', items: [[`장바구니 ${snapshot.length}개 성분 불러오기`, true], ['식약처 신고 성분 기준 겹침 계산', true], [`${ing} 중복 발견`, true]] } },
         { conversation_id: conv.id, sender: 'agent', type: 'text', body: { text: `${names}에 ${ing}이(가) 같이 들어 있어요. 약사님께 보내기 전에 두 가지만 알려 주세요.` } },
         { conversation_id: conv.id, sender: 'agent', type: 'question', body: QUESTIONS[0] },

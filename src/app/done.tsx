@@ -2,12 +2,10 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { BottomBar, Btn } from '@/components/ui';
-import { signInWithKakao, useSession } from '@/lib/auth';
 import { C, T } from '@/lib/theme';
 import { track } from '@/lib/track';
 
 export default function Done() {
-  const { session } = useSession();
   useEffect(() => {
     track('view_preopen_notice');
   }, []);
@@ -22,21 +20,10 @@ export default function Done() {
           <Text style={{ color: C.white, fontSize: 40, fontWeight: '700' }}>10,000원 <Text style={{ fontSize: 16 }}>할인 쿠폰</Text></Text>
           <Text style={{ color: C.greenLight, fontSize: 13 }}>담아 두신 상품에 오픈 날 바로 쓸 수 있어요</Text>
         </View>
-        {session ? (
-          <Text style={[T.small, { textAlign: 'center' }]}>쿠폰이 저장됐어요. 주문하신 조합이 괜찮은지 약사님께 무료로 물어보세요.</Text>
-        ) : (
-          <Text style={[T.small, { textAlign: 'center' }]}>카카오로 로그인하면 쿠폰을 받고, 약사님께 이 조합을 물어볼 수 있어요.</Text>
-        )}
+        <Text style={[T.small, { textAlign: 'center' }]}>쿠폰이 마이에 저장됐어요. 오픈 날 카카오톡으로 알려 드려요.</Text>
       </View>
       <BottomBar>
-        {session ? (
-          <>
-            <Btn label="이 조합, 약사님께 물어보기" onPress={() => { track('ask_pharmacist_click'); router.push('/chat'); }} />
-            <Btn label="마이에서 쿠폰 보기" kind="outline" onPress={() => router.replace('/my')} />
-          </>
-        ) : (
-          <Btn label="카카오로 쿠폰 받기" kind="kakao" onPress={() => { track('coupon_login_click'); signInWithKakao('/done'); }} />
-        )}
+        <Btn label="마이에서 쿠폰 보기" onPress={() => router.replace('/my')} />
         <Btn label="홈으로 가기" kind="ghost" onPress={() => router.replace('/')} />
       </BottomBar>
     </View>

@@ -67,15 +67,8 @@ export default function Cart() {
             ) : (
               <View style={[s.card, { backgroundColor: C.redLight }]}>
                 <Text style={T.h2}><Text style={{ color: C.red }}>● </Text>{title}</Text>
-                <Text style={T.body}>같은 성분이 여러 제품에 들어 있어요. 하나를 빼거나 그대로 살 수 있어요.</Text>
-                {cart.items.map(({ product: p }) => (
-                  <View key={p.id} style={s.pick}>
-                    <Text style={[T.body, { flex: 1 }]} numberOfLines={1}>{p.name}</Text>
-                    <Pressable onPress={() => { cart.remove(p.id); track('overlap_remove', { product_id: p.id }); }} style={s.pickBtn} accessibilityRole="button">
-                      <Text style={{ color: C.greenDark, fontWeight: '700' }}>빼기</Text>
-                    </Pressable>
-                  </View>
-                ))}
+                <Text style={T.body}>어떤 걸 뺄지 약사님과 채팅으로 정해요</Text>
+                <Btn label="겹치는 영양제 제외하기" onPress={() => { track('overlap_exclude', { overlaps: names }); router.push('/chat'); }} />
                 <Btn label="괜찮아요, 그대로 살게요" kind="ghost" onPress={() => { cart.setOverlapAck(true); track('overlap_ok'); }} />
               </View>
             )}

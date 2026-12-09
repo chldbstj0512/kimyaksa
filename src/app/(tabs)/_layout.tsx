@@ -28,7 +28,7 @@ function icon(name: IconName) {
   return TabIcon;
 }
 
-// 하단 탭은 메인 화면(홈·카테고리·물어보기·좋아요·마이)에서만 보이고, 상세·장바구니·주문 등은 Stack 화면이라 숨겨짐
+// 하단 탭은 메인 화면(홈·카테고리·좋아요·마이)에서만 보이고, 상세·장바구니·주문 등은 Stack 화면이라 숨겨짐
 export default function TabsLayout() {
   return (
     <Tabs
@@ -46,7 +46,6 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: '홈', headerTitle: '김약사', headerTitleStyle: { fontSize: 22, fontWeight: '800', color: C.green }, tabBarIcon: icon('home') }} />
       <Tabs.Screen name="search" options={{ title: '카테고리', headerTitle: '검색', tabBarIcon: icon('grid') }} />
-      <Tabs.Screen name="ask" options={{ title: '물어보기', tabBarIcon: icon('chatbubble-ellipses') }} />
       <Tabs.Screen name="likes" options={{ title: '좋아요', tabBarIcon: icon('heart') }} />
       <Tabs.Screen name="my" options={{ title: '마이', tabBarIcon: icon('person') }} />
     </Tabs>

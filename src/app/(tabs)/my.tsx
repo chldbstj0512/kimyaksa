@@ -8,19 +8,17 @@ import { C, T } from '@/lib/theme';
 
 export default function My() {
   const { session } = useSession();
-  const [profile, setProfile] = useState<{ name: string | null; role: string } | null>(null);
+  const [profile, setProfile] = useState<{ name: string | null } | null>(null);
   const [coupon, setCoupon] = useState(0);
   const [likes, setLikes] = useState(0);
-  const [convs, setConvs] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
       if (!session) return;
       const uid = session.user.id;
-      supabase.from('profiles').select('name,role').eq('id', uid).single().then(({ data }) => setProfile(data));
+      supabase.from('profiles').select('name').eq('id', uid).single().then(({ data }) => setProfile(data));
       supabase.from('coupons').select('amount').eq('user_id', uid).eq('status', 'issued').then(({ data }) => setCoupon((data ?? []).reduce((n, c) => n + c.amount, 0)));
       supabase.from('likes').select('product_id', { count: 'exact', head: true }).eq('user_id', uid).then(({ count }) => setLikes(count ?? 0));
-      supabase.from('conversations').select('id', { count: 'exact', head: true }).eq('user_id', uid).then(({ count }) => setConvs(count ?? 0));
     }, [session]),
   );
 
@@ -32,11 +30,7 @@ export default function My() {
       </View>
     );
 
-  const rows: [string, string, () => void][] = [
-    ['약사 대화', `${convs}건 ›`, () => router.push('/chat')],
-    ['오픈 알림', '카카오톡으로 받기', () => {}],
-  ];
-  if (profile?.role === 'pharmacist') rows.unshift(['약사 콘솔', '답변하러 가기 ›', () => router.push('/admin')]);
+  const rows: [string, string, () => void][] = [['오픈 알림', '카카오톡으로 받기', () => {}]];
 
   return (
     <ScrollView>
@@ -45,7 +39,7 @@ export default function My() {
         <Text style={T.caption}>카카오 계정으로 로그인됨</Text>
       </View>
       <View style={s.stats}>
-        {[['오픈 쿠폰', won(coupon)], ['약사 답변', `${convs}건`], ['좋아요', `${likes}개`]].map(([a, b]) => (
+        {[['오픈 쿠폰', won(coupon)], ['좋아요', `${likes}개`]].map(([a, b]) => (
           <View key={a} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
             <Text style={T.caption}>{a}</Text>
             <Text style={T.h2}>{b}</Text>

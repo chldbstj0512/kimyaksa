@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { BottomBar, Btn, OpenBanner, ProductThumb } from '@/components/ui';
-import { useSession } from '@/lib/auth';
 import { useCart } from '@/lib/cart';
 import { priceOf, supabase, won, type Overlap } from '@/lib/supabase';
 import { C, T } from '@/lib/theme';
@@ -10,7 +9,6 @@ import { track } from '@/lib/track';
 
 export default function Cart() {
   const cart = useCart();
-  const { session } = useSession();
   const [fetched, setOverlaps] = useState<Overlap[]>([]);
   const overlaps = cart.items.length > 1 ? fetched : [];
 
@@ -23,13 +21,10 @@ export default function Cart() {
 
   const total = cart.items.reduce((n, x) => n + (priceOf(x.product) ?? 0) * x.qty, 0);
   const over = overlaps.filter((o) => o.over_limit);
-  const title = over.length ? `${over[0].ingredient}가 하루 상한을 넘어요` : overlaps.length ? `${overlaps.map((o) => o.ingredient).slice(0, 2).join('·')}가 겹쳐요` : '';
+  const names = overlaps.map((o) => o.ingredient);
+  const title = over.length ? `${over[0].ingredient} 하루 상한을 넘어요` : `${names.slice(0, 2).join('·')}${names.length > 2 ? ` 외 ${names.length - 2}개` : ''} 성분이 겹쳐요`;
   const canOrder = cart.items.length > 0 && (overlaps.length === 0 || cart.overlapAck);
 
-  const toChat = () => {
-    track('overlap_exclude', { overlaps: overlaps.map((o) => o.ingredient) });
-    router.push(session ? '/chat' : { pathname: '/login', params: { next: '/chat' } });
-  };
 
   if (!cart.items.length)
     return (
@@ -71,9 +66,16 @@ export default function Cart() {
               </Pressable>
             ) : (
               <View style={[s.card, { backgroundColor: C.redLight }]}>
-                <Text style={T.h2}>● {title}</Text>
-                <Text style={T.body}>어떤 걸 뺄지 약사님과 채팅으로 정해요</Text>
-                <Btn label="겹치는 영양제 제외하기" onPress={toChat} />
+                <Text style={T.h2}><Text style={{ color: C.red }}>● </Text>{title}</Text>
+                <Text style={T.body}>같은 성분이 여러 제품에 들어 있어요. 하나를 빼거나 그대로 살 수 있어요.</Text>
+                {cart.items.map(({ product: p }) => (
+                  <View key={p.id} style={s.pick}>
+                    <Text style={[T.body, { flex: 1 }]} numberOfLines={1}>{p.name}</Text>
+                    <Pressable onPress={() => { cart.remove(p.id); track('overlap_remove', { product_id: p.id }); }} style={s.pickBtn} accessibilityRole="button">
+                      <Text style={{ color: C.greenDark, fontWeight: '700' }}>빼기</Text>
+                    </Pressable>
+                  </View>
+                ))}
                 <Btn label="괜찮아요, 그대로 살게요" kind="ghost" onPress={() => { cart.setOverlapAck(true); track('overlap_ok'); }} />
               </View>
             )}
@@ -100,6 +102,8 @@ const s = StyleSheet.create({
   qty: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: C.line, borderRadius: 8 },
   qbtn: { paddingHorizontal: 12, paddingVertical: 4 },
   card: { padding: 18, borderRadius: 14, gap: 10 },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.white, borderRadius: 10, paddingVertical: 10, paddingLeft: 14, paddingRight: 8 },
+  pickBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: C.green },
   sum: { margin: 16, padding: 16, borderRadius: 12, backgroundColor: C.bg, gap: 10 },
   line: { flexDirection: 'row', justifyContent: 'space-between' },
 });

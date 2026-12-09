@@ -8,7 +8,7 @@ import { C, T } from '@/lib/theme';
 
 export default function My() {
   const { session } = useSession();
-  const [profile, setProfile] = useState<{ name: string | null } | null>(null);
+  const [profile, setProfile] = useState<{ name: string | null; role: string } | null>(null);
   const [coupon, setCoupon] = useState(0);
   const [likes, setLikes] = useState(0);
 
@@ -16,7 +16,7 @@ export default function My() {
     useCallback(() => {
       if (!session) return;
       const uid = session.user.id;
-      supabase.from('profiles').select('name').eq('id', uid).single().then(({ data }) => setProfile(data));
+      supabase.from('profiles').select('name,role').eq('id', uid).single().then(({ data }) => setProfile(data));
       supabase.from('coupons').select('amount').eq('user_id', uid).eq('status', 'issued').then(({ data }) => setCoupon((data ?? []).reduce((n, c) => n + c.amount, 0)));
       supabase.from('likes').select('product_id', { count: 'exact', head: true }).eq('user_id', uid).then(({ count }) => setLikes(count ?? 0));
     }, [session]),
@@ -30,7 +30,11 @@ export default function My() {
       </View>
     );
 
-  const rows: [string, string, () => void][] = [['오픈 알림', '카카오톡으로 받기', () => {}]];
+  const rows: [string, string, () => void][] = [
+    ['약사 대화', '이어서 보기 ›', () => router.push('/chat')],
+    ['오픈 알림', '카카오톡으로 받기', () => {}],
+  ];
+  if (profile?.role === 'pharmacist') rows.unshift(['약사 콘솔', '답변하러 가기 ›', () => router.push('/admin')]);
 
   return (
     <ScrollView>

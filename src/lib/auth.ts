@@ -1,7 +1,9 @@
 import type { Session } from '@supabase/supabase-js';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { Platform } from 'react-native';
 import { supabase } from './supabase';
 
@@ -35,19 +37,27 @@ export async function signInWithKakao(next: string) {
   const { data: cur } = await supabase.auth.getSession();
   const anonymous = !!cur.session?.user.is_anonymous;
   const web = Platform.OS === 'web';
-  const redirectTo = web ? `${window.location.origin}${next}` : Linking.createURL(next);
+  await AsyncStorage.setItem('kyk_next', next);
+  const redirectTo = web ? `${window.location.origin}/auth` : Linking.createURL('/auth');
   const opts = { redirectTo, skipBrowserRedirect: !web };
-  const { data, error } = anonymous
+  let res = anonymous
     ? await supabase.auth.linkIdentity({ provider: 'kakao', options: opts })
     : await supabase.auth.signInWithOAuth({ provider: 'kakao', options: opts });
+  if (res.error && anonymous) {
+    // 수동 연결이 꺼져 있으면 일반 카카오 로그인으로
+    await supabase.auth.signOut();
+    res = await supabase.auth.signInWithOAuth({ provider: 'kakao', options: opts });
+  }
+  const { data, error } = res;
   if (web) {
     if (error) throw error;
     return;
   }
   if (error || !data.url) throw error ?? new Error('로그인 주소를 만들지 못했어요');
-  const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (res.type === 'success') {
-    const code = new URL(res.url).searchParams.get('code');
+  const browser = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (browser.type === 'success') {
+    const code = new URL(browser.url).searchParams.get('code');
     if (code) await supabase.auth.exchangeCodeForSession(code);
+    router.replace(next as never);
   }
 }

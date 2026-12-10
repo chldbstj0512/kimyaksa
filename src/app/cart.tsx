@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CompareTable } from '@/components/compare';
 import { BottomBar, Btn, OpenBanner, ProductThumb } from '@/components/ui';
 import { useCart } from '@/lib/cart';
-import { priceOf, supabase, won, type Overlap } from '@/lib/supabase';
+import { COUPON, priceInfo, priceOf, supabase, won, type Overlap } from '@/lib/supabase';
 import { C, T } from '@/lib/theme';
 import { track } from '@/lib/track';
 
@@ -20,6 +21,8 @@ export default function Cart() {
   }, [cart.items]);
 
   const total = cart.items.reduce((n, x) => n + (priceOf(x.product) ?? 0) * x.qty, 0);
+  const listTotal = cart.items.reduce((n, x) => n + (priceInfo(x.product).list ?? 0) * x.qty, 0);
+  const best = Math.max(total - COUPON, 0);
   const over = overlaps.filter((o) => o.over_limit);
   const names = overlaps.map((o) => o.ingredient);
   const title = over.length ? `${over[0].ingredient} 하루 상한을 넘어요` : `${names.slice(0, 2).join('·')}${names.length > 2 ? ` 외 ${names.length - 2}개` : ''} 성분이 겹쳐요`;
@@ -75,10 +78,14 @@ export default function Cart() {
           </View>
         )}
 
+        <CompareTable products={cart.items.map((x) => x.product)} />
+
         <View style={s.sum}>
-          <View style={s.line}><Text style={T.body}>상품 금액</Text><Text style={T.body}>{won(total)}</Text></View>
+          <View style={s.line}><Text style={T.body}>시중가 합계</Text><Text style={T.body}>{won(listTotal)}</Text></View>
+          <View style={s.line}><Text style={T.body}>오픈 할인</Text><Text style={[T.body, { color: C.red }]}>−{won(listTotal - total)}</Text></View>
           <View style={s.line}><Text style={T.body}>배송비</Text><Text style={T.body}>무료</Text></View>
           <View style={s.line}><Text style={T.h2}>결제 예정 금액</Text><Text style={T.h2}>{won(total)}</Text></View>
+          <View style={s.line}><Text style={[T.small, { color: C.greenDark, fontWeight: '700' }]}>오픈 쿠폰 적용 시 최대</Text><Text style={[T.small, { color: C.greenDark, fontWeight: '700' }]}>{won(best)}</Text></View>
         </View>
       </ScrollView>
       <BottomBar>

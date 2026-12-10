@@ -1,8 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, Tabs } from 'expo-router';
-import { Pressable, Text, View, type ColorValue } from 'react-native';
+import { Image, Pressable, Text, View, type ColorValue } from 'react-native';
 import { useCart } from '@/lib/cart';
 import { C } from '@/lib/theme';
+
+function Brand() {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <Image source={require('../../../assets/logo.png')} style={{ width: 30, height: 30, borderRadius: 8 }} accessibilityIgnoresInvertColors />
+      <Text style={{ fontSize: 22, fontWeight: '800', color: C.green }}>김약사</Text>
+    </View>
+  );
+}
 
 function CartButton() {
   const { items } = useCart();
@@ -44,7 +53,7 @@ export default function TabsLayout() {
         headerTitleStyle: { fontSize: 20, fontWeight: '800', color: C.ink },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: '홈', headerTitle: '김약사', headerTitleStyle: { fontSize: 22, fontWeight: '800', color: C.green }, tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="index" options={{ title: '홈', headerTitle: () => <Brand />, tabBarIcon: icon('home') }} />
       <Tabs.Screen name="search" options={{ title: '카테고리', headerTitle: '검색', tabBarIcon: icon('grid') }} />
       <Tabs.Screen name="likes" options={{ title: '좋아요', tabBarIcon: icon('heart') }} />
       <Tabs.Screen name="my" options={{ title: '마이', tabBarIcon: icon('person') }} />

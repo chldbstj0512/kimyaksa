@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BottomBar, Btn, OpenBanner, ProductThumb } from '@/components/ui';
+import { BottomBar, Btn, IngredientBars, OpenBanner, Price, ProductThumb, type RefRow } from '@/components/ui';
 import { useCart } from '@/lib/cart';
 import { useSession } from '@/lib/auth';
-import { PRODUCT_FIELDS, priceOf, supabase, won, type Ingredient, type Product } from '@/lib/supabase';
+import { PRODUCT_FIELDS, supabase, type Product } from '@/lib/supabase';
 import { C, T } from '@/lib/theme';
 import { track } from '@/lib/track';
 
@@ -12,7 +12,7 @@ export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const cart = useCart();
   const [p, setP] = useState<Product | null>(null);
-  const [ings, setIngs] = useState<Ingredient[]>([]);
+  const [ings, setIngs] = useState<RefRow[]>([]);
   const [sharedRaw, setShared] = useState<string[]>([]);
   const { session } = useSession();
   const [liked, setLiked] = useState(false);
@@ -30,7 +30,7 @@ export default function ProductDetail() {
   useEffect(() => {
     const pid = Number(id);
     supabase.from('products').select(`${PRODUCT_FIELDS},manufacturer`).eq('id', pid).single().then(({ data }) => setP(data as Product));
-    supabase.from('product_ingredients').select('ingredient,amount,unit,needs_review').eq('product_id', pid).then(({ data }) => setIngs((data as Ingredient[]) ?? []));
+    supabase.rpc('product_ingredient_ref', { p_id: pid }).then(({ data }) => setIngs((data as RefRow[]) ?? []));
     track('view_product', { product_id: pid });
   }, [id]);
 
@@ -63,8 +63,8 @@ export default function ProductDetail() {
           <Text style={T.small}>{p.brand}</Text>
           <Text style={T.title}>{p.name}</Text>
           <Text onPress={toggleLike} accessibilityRole="button" style={{ color: liked ? C.red : C.muted, fontSize: 15, fontWeight: '700' }}>{liked ? '♥ 좋아요함' : '♡ 좋아요'}</Text>
-          <Text style={[T.caption, { marginTop: 4 }]}>오픈 예정가</Text>
-          <Text style={[T.title, { fontSize: 24 }]}>{won(priceOf(p))}</Text>
+          <Text style={[T.caption, { marginTop: 4 }]}>오픈 예정가 (시중가 대비)</Text>
+          <Price p={p} big />
         </View>
 
         {cart.items.length > 0 && (
@@ -75,13 +75,9 @@ export default function ProductDetail() {
         )}
 
         <View style={s.block}>
-          <Text style={T.h2}>성분 (1일 섭취량 기준 · 식약처 신고)</Text>
-          {ings.map((i) => (
-            <View key={i.ingredient + i.unit} style={s.ing}>
-              <Text style={T.body}>{i.ingredient}</Text>
-              <Text style={[T.body, { fontWeight: '700' }]}>{`${i.amount}${i.unit}`}</Text>
-            </View>
-          ))}
+          <Text style={T.h2}>하루 기준 대비 얼마나 채울까?</Text>
+          <Text style={[T.caption, { marginBottom: 8 }]}>1일 섭취량 기준 · 식약처 신고 성분 · 비타민·미네랄은 1일 영양성분 기준치, 기능성 원료는 권장 섭취 범위 대비</Text>
+          <IngredientBars rows={ings} />
           {!ings.length && <Text style={T.small}>성분 정보를 준비 중이에요.</Text>}
         </View>
       </ScrollView>

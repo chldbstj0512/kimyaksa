@@ -26,6 +26,7 @@ export type Product = {
   category: string | null;
   image_url: string | null;
   ref_price: number | null;
+  list_price: number | null;
   open_price: number | null;
 };
 
@@ -40,7 +41,18 @@ export type Overlap = {
   over_limit: boolean;
 };
 
-export const PRODUCT_FIELDS = 'id,list_no,brand,name,category,image_url,ref_price,open_price';
+export const PRODUCT_FIELDS = 'id,list_no,brand,name,category,image_url,ref_price,list_price,open_price';
+
+export const COUPON = 10000;
+
+/** 시중가(원가) · 오픈 예정가(할인가) · 할인율 · 쿠폰 적용 시 최대 할인가 */
+export function priceInfo(p: Product) {
+  const list = p.list_price ?? p.ref_price ?? null;
+  const sale = p.open_price ?? list;
+  const pct = list && sale && list > sale ? Math.round((1 - sale / list) * 100) : 0;
+  const best = sale != null ? Math.max(sale - COUPON, 0) : null;
+  return { list, sale, pct, best };
+}
 
 /** 화면에 보여 줄 가격: 오픈 예정가가 있으면 그것, 없으면 참고가 */
 export const priceOf = (p: Product) => p.open_price ?? p.ref_price ?? null;

@@ -1,7 +1,7 @@
 import { Image } from 'react-native';
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { C, T } from '@/lib/theme';
-import { imageUrl, priceOf, won, type Product } from '@/lib/supabase';
+import { imageUrl, priceInfo, won, type Product } from '@/lib/supabase';
 
 export function OpenBanner() {
   return (
@@ -48,10 +48,63 @@ export function ProductRow({ p, onPress, right, rank }: { p: Product; onPress?: 
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={T.caption}>{p.brand}</Text>
         <Text style={[T.body, { fontWeight: '500' }]} numberOfLines={2}>{p.name}</Text>
-        <Text style={[T.body, { fontWeight: '800', marginTop: 2 }]}>{won(priceOf(p))}</Text>
+        <Price p={p} />
       </View>
       {right}
     </Pressable>
+  );
+}
+
+export function Price({ p, big }: { p: Product; big?: boolean }) {
+  const { list, sale, pct, best } = priceInfo(p);
+  if (sale == null) return <Text style={T.small}>가격 준비 중</Text>;
+  return (
+    <View style={{ gap: 2 }}>
+      {pct > 0 && <Text style={[T.caption, { textDecorationLine: 'line-through' }]}>{won(list)}</Text>}
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+        {pct > 0 && <Text style={{ color: C.red, fontWeight: '800', fontSize: big ? 22 : 16 }}>{pct}%</Text>}
+        <Text style={{ color: C.ink, fontWeight: '800', fontSize: big ? 24 : 16 }}>{won(sale)}</Text>
+      </View>
+      {best != null && (
+        <Text style={{ color: C.greenDark, fontSize: big ? 14 : 12, fontWeight: '700' }}>쿠폰 적용 시 최대 할인가 {won(best)}</Text>
+      )}
+    </View>
+  );
+}
+
+export type RefRow = { ingredient: string; amount: number; unit: string; daily_ref: number | null; daily_upper: number | null; pct: number | null; ref_note: string | null };
+
+const fmt = (n: number, unit: string) => (unit === 'CFU' ? `${(n / 1e8).toLocaleString('ko-KR')}억 CFU` : `${n.toLocaleString('ko-KR')}${unit}`);
+
+/** 화해처럼: 성분별로 하루 기준 대비 얼마나 채우는지 막대로 */
+export function IngredientBars({ rows }: { rows: RefRow[] }) {
+  return (
+    <View style={{ gap: 12 }}>
+      {rows.map((r) => {
+        const over = r.daily_upper != null && r.amount > r.daily_upper;
+        const pct = r.pct ?? null;
+        const color = over ? C.red : pct != null && pct >= 100 ? C.green : '#7fd8b6';
+        return (
+          <View key={r.ingredient + r.unit} style={{ gap: 6 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={[T.body, { fontWeight: '600' }]}>{r.ingredient}</Text>
+              <Text style={T.body}>
+                {fmt(r.amount, r.unit)}
+                {pct != null && <Text style={{ fontWeight: '800', color: over ? C.red : C.greenDark }}>{`  ${pct}%`}</Text>}
+              </Text>
+            </View>
+            {pct != null ? (
+              <View style={s.track}>
+                <View style={[s.fill, { width: `${Math.min(pct, 100)}%`, backgroundColor: color }]} />
+              </View>
+            ) : (
+              <Text style={T.caption}>하루 기준치가 없는 원료예요</Text>
+            )}
+            {over && <Text style={{ color: C.red, fontSize: 12, fontWeight: '700' }}>하루 상한({fmt(r.daily_upper!, r.unit)})을 넘어요</Text>}
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
@@ -66,5 +119,7 @@ const s = StyleSheet.create({
   btnText: { fontSize: 16, fontWeight: '700' },
   rank: { fontSize: 16, fontWeight: '800', color: C.green },
   row: { flexDirection: 'row', gap: 12, paddingVertical: 14, paddingLeft: 8, paddingRight: 16, borderBottomWidth: 1, borderColor: C.line, alignItems: 'center', backgroundColor: C.white },
+  track: { height: 8, borderRadius: 4, backgroundColor: C.bg, overflow: 'hidden' },
+  fill: { height: 8, borderRadius: 4 },
   bottom: { padding: 16, paddingBottom: 24, gap: 8, borderTopWidth: 1, borderColor: C.line, backgroundColor: C.white },
 });

@@ -28,6 +28,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="product/[id]" options={{ title: '제품 상세' }} />
         <Stack.Screen name="cart" options={{ title: '장바구니' }} />
+        <Stack.Screen name="auth" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ title: '로그인', presentation: 'modal' }} />
         <Stack.Screen name="chat" options={{ title: '김약사' }} />
         <Stack.Screen name="admin" options={{ title: '약사 콘솔' }} />

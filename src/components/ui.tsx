@@ -1,4 +1,4 @@
-import { Image } from 'react-native';
+import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { C, T } from '@/lib/theme';
 import { imageUrl, priceInfo, won, type Product } from '@/lib/supabase';
@@ -35,7 +35,11 @@ export function ProductThumb({ p, size = 72 }: { p: Product; size?: number }) {
     <Image
       source={{ uri: p.image_url ?? imageUrl(p.list_no) }}
       style={{ width: size, height: size, borderRadius: 10, backgroundColor: C.bg }}
-      resizeMode="contain"
+      contentFit="contain"
+      cachePolicy="memory-disk"
+      transition={150}
+      recyclingKey={String(p.id)}
+      accessibilityLabel={p.name}
     />
   );
 }
@@ -65,8 +69,16 @@ export function Price({ p, big }: { p: Product; big?: boolean }) {
         {pct > 0 && <Text style={{ color: C.red, fontWeight: '800', fontSize: big ? 22 : 16 }}>{pct}%</Text>}
         <Text style={{ color: C.ink, fontWeight: '800', fontSize: big ? 24 : 16 }}>{won(sale)}</Text>
       </View>
-      {best != null && (
-        <Text style={{ color: C.greenDark, fontSize: big ? 14 : 12, fontWeight: '700' }}>쿠폰 적용 시 최대 할인가 {won(best)}</Text>
+      {big && best != null ? (
+        <View style={s.best}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <Text style={{ color: C.greenDark, fontSize: 14, fontWeight: '700' }}>최대 혜택가</Text>
+            <Text style={{ color: C.greenDark, fontSize: 20, fontWeight: '800' }}>{won(best)}</Text>
+          </View>
+          <Text style={T.caption}>첫 주문 1회 · 오픈 쿠폰 1만 원 적용 시 (주문 전체에 1장)</Text>
+        </View>
+      ) : (
+        <Text style={s.badge}>오픈 쿠폰 1만 원</Text>
       )}
     </View>
   );
@@ -119,6 +131,8 @@ const s = StyleSheet.create({
   btnText: { fontSize: 16, fontWeight: '700' },
   rank: { fontSize: 16, fontWeight: '800', color: C.green },
   row: { flexDirection: 'row', gap: 12, paddingVertical: 14, paddingLeft: 8, paddingRight: 16, borderBottomWidth: 1, borderColor: C.line, alignItems: 'center', backgroundColor: C.white },
+  best: { marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: C.greenLight, gap: 2 },
+  badge: { alignSelf: 'flex-start', marginTop: 4, fontSize: 11, fontWeight: '700', color: C.greenDark, borderWidth: 1, borderColor: C.green, borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1, overflow: 'hidden' },
   track: { height: 8, borderRadius: 4, backgroundColor: C.bg, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4 },
   bottom: { padding: 16, paddingBottom: 24, gap: 8, borderTopWidth: 1, borderColor: C.line, backgroundColor: C.white },

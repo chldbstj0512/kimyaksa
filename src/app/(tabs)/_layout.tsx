@@ -1,13 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, Tabs } from 'expo-router';
-import { Image, Pressable, Text, View, type ColorValue } from 'react-native';
+import { Image } from 'expo-image';
+import { Pressable, Text, View, type ColorValue } from 'react-native';
 import { useCart } from '@/lib/cart';
 import { C } from '@/lib/theme';
 
 function Brand() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <Image source={require('../../../assets/logo.png')} style={{ width: 30, height: 30, borderRadius: 8 }} accessibilityIgnoresInvertColors />
+      <Image source={require('../../../assets/logo.png')} style={{ width: 30, height: 30, borderRadius: 8 }} accessibilityLabel="김약사 로고" />
       <Text style={{ fontSize: 22, fontWeight: '800', color: C.green }}>김약사</Text>
     </View>
   );

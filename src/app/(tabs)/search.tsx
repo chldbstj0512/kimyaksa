@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { expandQuery, TRENDING } from '@/data/searchKeywords';
 import { TAB_SPACE } from '@/components/GlassTabBar';
 import { ProductRow } from '@/components/ui';
 import { PRODUCT_FIELDS, supabase, type Product } from '@/lib/supabase';
@@ -11,21 +12,26 @@ export default function Search() {
   const { cat } = useLocalSearchParams<{ cat?: string }>();
   const [q, setQ] = useState('');
   const [items, setItems] = useState<Product[]>([]);
+  const [note, setNote] = useState<string | undefined>();
 
   useEffect(() => {
     const t = setTimeout(async () => {
       let req = supabase.from('products').select(PRODUCT_FIELDS).order('list_no').limit(60);
       if (q.trim()) {
         const k = q.trim();
-        // 제품명·브랜드 또는 성분 이름으로 찾기
-        const { data: ing } = await supabase.from('product_ingredients').select('product_id').ilike('ingredient', `%${k}%`).limit(500);
+        // 2030 검색어(분홍이·리포좀 등)를 제품명 키워드·성분으로 넓혀서 찾기
+        const ex = expandQuery(k);
+        const ingOr = ex.ings.map((x) => `ingredient.ilike."%${x}%"`).join(',');
+        const { data: ing } = await supabase.from('product_ingredients').select('product_id').or(ingOr).limit(800);
         const ids = [...new Set((ing ?? []).map((r) => r.product_id))];
-        const or = [`name.ilike.%${k}%`, `brand.ilike.%${k}%`];
+        const or = ex.names.flatMap((x) => [`name.ilike."%${x}%"`, `brand.ilike."%${x}%"`]);
         if (ids.length) or.push(`id.in.(${ids.join(',')})`);
         req = req.or(or.join(','));
+        setNote(ex.note);
         track('search', { q: k });
-      } else if (cat) {
-        req = req.eq('category', cat);
+      } else {
+        setNote(undefined);
+        if (cat) req = req.eq('category', cat);
       }
       const { data } = await req;
       setItems((data as Product[]) ?? []);
@@ -45,6 +51,20 @@ export default function Search() {
         returnKeyType="search"
         accessibilityLabel="검색어"
       />
+      {!q && !cat && (
+        <View style={{ paddingHorizontal: 16, paddingBottom: 12, gap: 8 }}>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>요즘 많이 찾는</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {TRENDING.map((t, i) => (
+              <Pressable key={t} onPress={() => setQ(t)} style={s.chip} accessibilityRole="button">
+                <Text style={{ fontSize: 14, fontWeight: '700', color: C.green }}>{i + 1}</Text>
+                <Text style={{ fontSize: 14, color: C.ink }}>{t}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      )}
+      {!!q && !!note && <Text style={[T.small, { paddingHorizontal: 16, paddingBottom: 6, color: C.greenDark }]}>{note}</Text>}
       <Text style={[T.caption, { paddingHorizontal: 16 }]}>{q ? `‘${q}’ 검색 결과` : cat ?? '전체'} · {items.length}개</Text>
       <FlatList ListFooterComponent={<View style={{ height: TAB_SPACE + 20 }} />} data={items} keyExtractor={(p) => String(p.id)} renderItem={({ item }) => <ProductRow p={item} onPress={() => router.push(`/product/${item.id}`)} />} />
     </View>
@@ -52,5 +72,6 @@ export default function Search() {
 }
 
 const s = StyleSheet.create({
+  chip: { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: C.bg, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12 },
   input: { margin: 16, marginBottom: 8, padding: 14, fontSize: 16, borderRadius: 12, backgroundColor: C.bg, color: C.ink },
 });

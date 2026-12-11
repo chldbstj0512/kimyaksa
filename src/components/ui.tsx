@@ -30,10 +30,13 @@ export function Btn({ label, onPress, kind = 'primary', disabled, style }: BtnPr
   );
 }
 
+// 고화질 사진(/img/f 640px)은 목록처럼 작게 그릴 땐 가벼운 /img/t(240px)로 바꿔 쓴다
+const sized = (url: string, size: number) => (size <= 120 ? url.replace('/img/f/', '/img/t/') : url);
+
 export function ProductThumb({ p, size = 72 }: { p: Product; size?: number }) {
   return (
     <Image
-      source={{ uri: p.image_url ?? imageUrl(p.list_no) }}
+      source={{ uri: sized(p.image_url ?? imageUrl(p.list_no), size) }}
       style={{ width: size, height: size, borderRadius: 10, backgroundColor: C.bg }}
       contentFit="contain"
       cachePolicy="memory-disk"

@@ -120,15 +120,7 @@ export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: b
 
   const answered = (key: string) => msgs.some((m) => m.sender === 'user' && m.body?.answerTo === key);
 
-  const handoff = async () => {
-    const cid = await openConv();
-    if (!cid || msgs.some((m) => m.type === 'question')) return;
-    track('ask_pharmacist_click', { conversation_id: cid });
-    await insert(cid, [
-      { sender: 'agent', type: 'text', body: { text: '약사님께 이 대화를 넘겨 드릴게요. 두 가지만 알려 주세요.' } },
-      { sender: 'agent', type: 'question', body: QUESTIONS[0] },
-    ]);
-  };
+
 
   const answer = async (key: string, option: string) => {
     if (!convId || answered(key)) return;
@@ -147,8 +139,6 @@ export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: b
     await insert(convId, rows);
   };
 
-  const withPharmacist = status === 'waiting' || status === 'answered';
-
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.white }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 20, gap: 18, flexGrow: 1 }} keyboardShouldPersistTaps="handled">
@@ -156,7 +146,7 @@ export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: b
           <View style={{ flex: 1, justifyContent: 'center', gap: 16, paddingVertical: 24 }}>
             <View style={[s.avatar, { width: 48, height: 48, borderRadius: 24 }]}><Text style={[s.avatarText, { fontSize: 20 }]}>김</Text></View>
             <Text style={{ fontSize: 24, fontWeight: '800', color: C.ink, lineHeight: 33 }}>영양제, 무엇이든{'\n'}물어보세요</Text>
-            <Text style={T.small}>AI가 김약사 성분 DB로 먼저 답하고, 필요하면 약사님께 바로 넘겨 드려요.</Text>
+            <Text style={T.small}>식약처 신고 성분 DB를 보고 답해요. 약을 드시거나 질환이 있다면 의사·약사와 꼭 상의하세요.</Text>
             <View style={{ gap: 8, marginTop: 8 }}>
               {SUGGEST.map((q) => (
                 <Pressable key={q} onPress={() => ask(q)} style={s.suggest} accessibilityRole="button">
@@ -237,22 +227,16 @@ export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: b
         )}
         {!!error && <Text style={{ color: C.red, fontSize: 13 }}>{error}</Text>}
         {msgs.length > 0 && !thinking && (
-          <Text style={[T.caption, { textAlign: 'center' }]}>AI 답변은 참고용이에요. 약·질환이 있다면 약사님께 확인하세요.</Text>
+          <Text style={[T.caption, { textAlign: 'center' }]}>AI 답변은 참고용이에요. 약을 드시거나 질환이 있다면 의사·약사와 상의하세요.</Text>
         )}
       </ScrollView>
       <View style={[s.inputWrap, { paddingBottom: 12 + bottomInset }]}>
-        {msgs.length > 0 && !withPharmacist && (
-          <Pressable onPress={handoff} style={s.handoff} accessibilityRole="button">
-            <Ionicons name="medkit-outline" size={15} color={C.greenDark} />
-            <Text style={{ fontSize: 13, fontWeight: '700', color: C.greenDark }}>약사님께 물어보기</Text>
-          </Pressable>
-        )}
         <View style={s.inputBar}>
           <TextInput
             value={text}
             onChangeText={setText}
             onSubmitEditing={() => ask(text)}
-            placeholder={withPharmacist ? '약사님께 메시지 보내기' : '영양제에 대해 물어보세요'}
+            placeholder="영양제에 대해 물어보세요"
             placeholderTextColor={C.muted}
             style={s.input}
             accessibilityLabel="메시지"

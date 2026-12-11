@@ -32,10 +32,9 @@ export default function My() {
     );
 
   const rows: [string, string, () => void][] = [
-    ['약사 대화', '이어서 보기 ›', () => router.push('/chat')],
+    ['AI 상담 기록', '이어서 보기 ›', () => router.push('/chat')],
     ['오픈 알림', '카카오톡으로 받기', () => {}],
   ];
-  if (profile?.role === 'pharmacist') rows.unshift(['약사 콘솔', '답변하러 가기 ›', () => router.push('/admin')]);
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: TAB_SPACE + 20 }}>

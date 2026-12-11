@@ -23,7 +23,7 @@ export default function Done() {
         <Text style={[T.small, { textAlign: 'center' }]}>쿠폰이 마이에 저장됐어요. 오픈 날 카카오톡으로 알려 드려요.</Text>
       </View>
       <BottomBar>
-        <Btn label="이 조합, 약사님께 물어보기" onPress={() => { track('ask_pharmacist_click'); router.push('/chat'); }} />
+        <Btn label="이 조합, AI에게 물어보기" onPress={() => { track('ask_ai_click'); router.push('/chat'); }} />
         <Btn label="마이에서 쿠폰 보기" kind="outline" onPress={() => router.replace('/my')} />
         <Btn label="홈으로 가기" kind="ghost" onPress={() => router.replace('/')} />
       </BottomBar>

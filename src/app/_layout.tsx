@@ -30,7 +30,7 @@ export default function RootLayout() {
         <Stack.Screen name="cart" options={{ title: '장바구니' }} />
         <Stack.Screen name="auth" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ title: '로그인', presentation: 'modal' }} />
-        <Stack.Screen name="chat" options={{ title: '김약사' }} />
+        <Stack.Screen name="chat" options={{ title: 'AI 상담' }} />
         <Stack.Screen name="admin" options={{ title: '약사 콘솔' }} />
         <Stack.Screen name="order" options={{ title: '주문/결제' }} />
         <Stack.Screen name="done" options={{ title: '안내', headerBackVisible: false }} />

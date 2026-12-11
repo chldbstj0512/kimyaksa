@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { BottomBar, Btn, IngredientBars, OpenBanner, Price, ProductThumb, type RefRow } from '@/components/ui';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { IngredientPanel } from '@/components/ingredients';
+import { BottomBar, Btn, OpenBanner, Price, ProductThumb, type RefRow } from '@/components/ui';
 import { useCart } from '@/lib/cart';
 import { useSession } from '@/lib/auth';
 import { PRODUCT_FIELDS, supabase, type Product } from '@/lib/supabase';
@@ -11,11 +12,17 @@ import { track } from '@/lib/track';
 export default function ProductDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const cart = useCart();
-  const [p, setP] = useState<Product | null>(null);
+  const [p, setP] = useState<(Product & { manufacturer?: string | null }) | null>(null);
   const [ings, setIngs] = useState<RefRow[]>([]);
   const [sharedRaw, setShared] = useState<string[]>([]);
   const { session } = useSession();
   const [liked, setLiked] = useState(false);
+  const [tab, setTab] = useState<'info' | 'ing' | 'review'>('ing');
+  const [notes, setNotes] = useState<{ fn: string[]; caution: string[] } | null>(null);
+  useEffect(() => {
+    const base = Platform.OS === 'web' ? '' : 'https://kimyaksa.vercel.app';
+    fetch(`${base}/notes/${id}.json`).then((r) => (r.ok ? r.json() : null)).then(setNotes).catch(() => setNotes(null));
+  }, [id]);
   useEffect(() => {
     if (session) supabase.from('likes').select('product_id').eq('user_id', session.user.id).eq('product_id', Number(id)).then(({ data }) => setLiked(!!data?.length));
   }, [session, id]);
@@ -67,19 +74,50 @@ export default function ProductDetail() {
           <Price p={p} big />
         </View>
 
-        {cart.items.length > 0 && (
-          <View style={[s.card, { backgroundColor: shared.length ? C.redLight : C.greenLight }]}>
-            <Text style={T.h2}>내 장바구니와 비교</Text>
-            <Text style={T.body}>{shared.length ? `${shared.join(', ')}이(가) 장바구니 상품에도 들어 있어요.` : '장바구니 상품과 겹치는 성분이 없어요.'}</Text>
+        <View style={s.tabs}>
+          {([['info', '상품정보'], ['ing', '성분'], ['review', '후기']] as const).map(([k, l]) => (
+            <Pressable key={k} onPress={() => setTab(k)} style={[s.tab, tab === k && s.tabOn]} accessibilityRole="tab">
+              <Text style={{ fontSize: 16, fontWeight: tab === k ? '700' : '400', color: tab === k ? C.ink : C.muted }}>{l}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        {tab === 'ing' && <IngredientPanel rows={ings} shared={shared} onShared={() => router.push('/cart')} />}
+
+        {tab === 'info' && (
+          <View style={{ padding: 20, gap: 20 }}>
+            {cart.items.length > 0 && (
+              <View style={[s.card, { marginHorizontal: 0, backgroundColor: shared.length ? C.redLight : C.greenLight }]}>
+                <Text style={T.h2}>내 장바구니와 비교</Text>
+                <Text style={T.body}>{shared.length ? `${shared.join(', ')}이(가) 장바구니 상품에도 들어 있어요.` : '장바구니 상품과 겹치는 성분이 없어요.'}</Text>
+              </View>
+            )}
+            {!!notes?.fn.length && (
+              <View style={{ gap: 8 }}>
+                <Text style={T.h2}>식약처 인정 기능성</Text>
+                {notes.fn.map((t) => <Text key={t} style={T.small}>• {t}</Text>)}
+              </View>
+            )}
+            {!!p.manufacturer && <Text style={T.small}>제조: {p.manufacturer}</Text>}
           </View>
         )}
 
-        <View style={s.block}>
-          <Text style={T.h2}>하루 기준 대비 얼마나 채울까?</Text>
-          <Text style={[T.caption, { marginBottom: 8 }]}>1일 섭취량 기준 · 식약처 신고 성분 · 비타민·미네랄은 1일 영양성분 기준치, 기능성 원료는 권장 섭취 범위 대비</Text>
-          <IngredientBars rows={ings} />
-          {!ings.length && <Text style={T.small}>성분 정보를 준비 중이에요.</Text>}
-        </View>
+        {tab === 'review' && (
+          <View style={{ padding: 20, gap: 6 }}>
+            <Text style={T.h2}>아직 후기가 없어요</Text>
+            <Text style={T.small}>오픈 후 첫 구매하신 분들의 후기를 받을 예정이에요.</Text>
+          </View>
+        )}
+
+        {tab !== 'review' && !!notes?.caution.length && (
+          <View style={{ paddingHorizontal: 20, paddingBottom: 12, gap: 10 }}>
+            <Text style={{ fontSize: 20, fontWeight: '700', color: C.ink }}>섭취 시 주의사항</Text>
+            <View style={{ backgroundColor: '#fff8ec', borderRadius: 12, padding: 14, gap: 6 }}>
+              {notes.caution.map((t) => <Text key={t} style={{ fontSize: 13, color: C.sub, lineHeight: 20 }}>• {t}</Text>)}
+            </View>
+            <Text style={T.caption}>출처: 식약처 품목제조신고 (제품별 신고 내용)</Text>
+          </View>
+        )}
       </ScrollView>
       <BottomBar>
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -112,5 +150,8 @@ export default function ProductDetail() {
 const s = StyleSheet.create({
   block: { padding: 16, gap: 6 },
   card: { marginHorizontal: 16, padding: 16, borderRadius: 14, gap: 4 },
+  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderColor: C.line, marginTop: 8 },
+  tab: { flex: 1, alignItems: 'center', paddingTop: 14, paddingBottom: 12, borderBottomWidth: 3, borderColor: 'transparent' },
+  tabOn: { borderColor: C.ink },
   ing: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderColor: C.line },
 });

@@ -31,7 +31,8 @@ export default function Search() {
         track('search', { q: k });
       } else {
         setNote(undefined);
-        if (cat) req = req.eq('category', cat);
+        if (cat === '2030 인기') req = req.not('trend', 'is', null);
+        else if (cat) req = req.eq('category', cat);
       }
       const { data } = await req;
       setItems((data as Product[]) ?? []);

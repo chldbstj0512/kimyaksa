@@ -82,6 +82,6 @@ export async function POST(req) {
     return Response.json({ text, products });
   } catch (e) {
     console.error('chat error', e?.message ?? e);
-    return Response.json({ error: 'ai_failed' }, { status: 502 });
+    return Response.json({ error: 'ai_failed', detail: String(e?.message ?? e).slice(0, 300) }, { status: 502 });
   }
 }

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, Tabs } from 'expo-router';
 import { Image } from 'expo-image';
+import { GlassTabBar } from '@/components/GlassTabBar';
 import { Pressable, Text, View, type ColorValue } from 'react-native';
 import { useCart } from '@/lib/cart';
 import { C } from '@/lib/theme';
@@ -38,15 +39,12 @@ function icon(name: IconName) {
   return TabIcon;
 }
 
-// 하단 탭은 메인 화면(홈·카테고리·좋아요·마이)에서만 보이고, 상세·장바구니·주문 등은 Stack 화면이라 숨겨짐
+// 하단 탭은 메인 화면(홈·카테고리·물어보기·좋아요·마이)에서만 보이고, 상세·장바구니·주문 등은 Stack 화면이라 숨겨짐
 export default function TabsLayout() {
   return (
     <Tabs
+      tabBar={(props) => <GlassTabBar {...props} />}
       screenOptions={{
-        tabBarActiveTintColor: C.green,
-        tabBarInactiveTintColor: C.muted,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        tabBarStyle: { borderTopColor: C.line, backgroundColor: C.white },
         sceneStyle: { backgroundColor: C.white },
         headerRight: () => <CartButton />,
         headerShadowVisible: false,
@@ -56,6 +54,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: '홈', headerTitle: () => <Brand />, tabBarIcon: icon('home') }} />
       <Tabs.Screen name="search" options={{ title: '카테고리', headerTitle: '검색', tabBarIcon: icon('grid') }} />
+      <Tabs.Screen name="ask" options={{ title: '물어보기', headerTitle: '김약사 AI 상담', tabBarIcon: icon('chatbubbles') }} />
       <Tabs.Screen name="likes" options={{ title: '좋아요', tabBarIcon: icon('heart') }} />
       <Tabs.Screen name="my" options={{ title: '마이', tabBarIcon: icon('person') }} />
     </Tabs>

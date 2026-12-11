@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
+import { TAB_SPACE } from '@/components/GlassTabBar';
 import { Btn, ProductRow } from '@/components/ui';
 import { useSession } from '@/lib/auth';
 import { PRODUCT_FIELDS, supabase, type Product } from '@/lib/supabase';
@@ -27,7 +28,7 @@ export default function Likes() {
       </View>
     );
   return (
-    <FlatList
+    <FlatList ListFooterComponent={<View style={{ height: TAB_SPACE + 20 }} />}
       data={items}
       keyExtractor={(p) => String(p.id)}
       ListHeaderComponent={<Text style={[T.small, { padding: 16 }]}>좋아요한 상품 {items.length}개</Text>}

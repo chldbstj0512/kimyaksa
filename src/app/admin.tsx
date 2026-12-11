@@ -15,7 +15,7 @@ export default function Admin() {
   const [discount, setDiscount] = useState('2500');
 
   const load = useCallback(() => {
-    supabase.from('conversations').select('*').neq('status', 'closed').order('id', { ascending: false }).then(({ data }) => setConvs((data as Conv[]) ?? []));
+    supabase.from('conversations').select('*').in('status', ['waiting', 'answered']).order('id', { ascending: false }).then(({ data }) => setConvs((data as Conv[]) ?? []));
   }, []);
   useEffect(load, [load]);
 

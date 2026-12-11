@@ -71,7 +71,7 @@ export default function Cart() {
               <View style={[s.card, { backgroundColor: C.redLight }]}>
                 <Text style={T.h2}><Text style={{ color: C.red }}>● </Text>{title}</Text>
                 <Text style={T.body}>어떤 걸 뺄지 약사님과 채팅으로 정해요</Text>
-                <Btn label="겹치는 영양제 제외하기" onPress={() => { track('overlap_exclude', { overlaps: names }); router.push('/chat'); }} />
+                <Btn label="겹치는 영양제 제외하기" onPress={() => { track('overlap_exclude', { overlaps: names }); router.push('/chat?from=cart'); }} />
                 <Btn label="괜찮아요, 그대로 살게요" kind="ghost" onPress={() => { cart.setOverlapAck(true); track('overlap_ok'); }} />
               </View>
             )}

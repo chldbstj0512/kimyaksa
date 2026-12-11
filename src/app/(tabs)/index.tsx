@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { TAB_SPACE } from '@/components/GlassTabBar';
 import { OpenBanner, ProductRow } from '@/components/ui';
 import { PRODUCT_FIELDS, supabase, type Product } from '@/lib/supabase';
 import { C, T } from '@/lib/theme';
@@ -25,7 +26,7 @@ export default function Home() {
   }, []);
 
   return (
-    <FlatList
+    <FlatList ListFooterComponent={<View style={{ height: TAB_SPACE + 20 }} />}
       style={{ backgroundColor: C.white }}
       data={items}
       keyExtractor={(p) => String(p.id)}

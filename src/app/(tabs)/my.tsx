@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { TAB_SPACE } from '@/components/GlassTabBar';
 import { Btn } from '@/components/ui';
 import { useSession } from '@/lib/auth';
 import { supabase, won } from '@/lib/supabase';
@@ -37,7 +38,7 @@ export default function My() {
   if (profile?.role === 'pharmacist') rows.unshift(['약사 콘솔', '답변하러 가기 ›', () => router.push('/admin')]);
 
   return (
-    <ScrollView>
+    <ScrollView contentContainerStyle={{ paddingBottom: TAB_SPACE + 20 }}>
       <View style={{ padding: 20, gap: 4 }}>
         <Text style={T.title}>{profile?.name ?? '고객'}님</Text>
         <Text style={T.caption}>카카오 계정으로 로그인됨</Text>

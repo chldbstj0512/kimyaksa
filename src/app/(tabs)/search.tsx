@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { TAB_SPACE } from '@/components/GlassTabBar';
 import { ProductRow } from '@/components/ui';
 import { PRODUCT_FIELDS, supabase, type Product } from '@/lib/supabase';
 import { C, T } from '@/lib/theme';
@@ -45,7 +46,7 @@ export default function Search() {
         accessibilityLabel="검색어"
       />
       <Text style={[T.caption, { paddingHorizontal: 16 }]}>{q ? `‘${q}’ 검색 결과` : cat ?? '전체'} · {items.length}개</Text>
-      <FlatList data={items} keyExtractor={(p) => String(p.id)} renderItem={({ item }) => <ProductRow p={item} onPress={() => router.push(`/product/${item.id}`)} />} />
+      <FlatList ListFooterComponent={<View style={{ height: TAB_SPACE + 20 }} />} data={items} keyExtractor={(p) => String(p.id)} renderItem={({ item }) => <ProductRow p={item} onPress={() => router.push(`/product/${item.id}`)} />} />
     </View>
   );
 }

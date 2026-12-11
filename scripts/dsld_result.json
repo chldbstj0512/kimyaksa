@@ -1,0 +1,1039 @@
+{
+"443": {
+"q": "Nature's Way Alive! Once Daily Men's",
+"found": true,
+"dsld_id": "228501",
+"fullName": "Higher Nature Saltpipe",
+"brand": "Higher Nature",
+"daily_servings": 1,
+"ings": {},
+"forms": {}
+},
+"444": {
+"q": "Nature's Way Alive! Once Daily Women's",
+"found": true,
+"dsld_id": "228501",
+"fullName": "Higher Nature Saltpipe",
+"brand": "Higher Nature",
+"daily_servings": 1,
+"ings": {},
+"forms": {}
+},
+"452": {
+"q": "One A Day Men's 50+ Complete Multivitamin",
+"found": true,
+"dsld_id": "337448",
+"fullName": "Women's 50+ Complete Multivitamin",
+"brand": "Bayer One A Day",
+"daily_servings": 1,
+"ings": {
+"비타민A": [
+940,
+"μgRAE"
+],
+"비타민C": [
+120,
+"mg"
+],
+"비타민D": [
+25,
+"μg"
+],
+"비타민E": [
+13.5,
+"mgα-TE"
+],
+"비타민B1": [
+4.5,
+"mg"
+],
+"비타민B2": [
+3.4,
+"mg"
+],
+"나이아신": [
+20,
+"mgNE"
+],
+"비타민B6": [
+6,
+"mg"
+],
+"엽산": [
+665,
+"μg"
+],
+"비오틴": [
+30,
+"μg"
+],
+"판토텐산": [
+15,
+"mg"
+],
+"칼슘": [
+300,
+"mg"
+],
+"요오드": [
+150,
+"μg"
+],
+"마그네슘": [
+50,
+"mg"
+],
+"아연": [
+24,
+"mg"
+],
+"셀렌": [
+27,
+"μg"
+],
+"구리": [
+2.2,
+"mg"
+],
+"망간": [
+4.2,
+"mg"
+],
+"크롬": [
+180,
+"μg"
+],
+"몰리브덴": [
+90,
+"μg"
+]
+},
+"forms": {
+"비타민A": "Beta-Carotene",
+"비타민B1": "Vitamin B1",
+"비타민B2": "Vitamin B2"
+}
+},
+"461": {
+"q": "Webber Naturals Vitamin D3 1000 IU",
+"found": false
+},
+"469": {
+"q": "Solgar Vitamin D3 1000 IU",
+"found": true,
+"dsld_id": "73784",
+"fullName": "Vitamin D3 25 mcg (1000 IU)",
+"brand": "Solgar",
+"daily_servings": 2,
+"ings": {
+"비타민D": [
+50,
+"μg"
+]
+},
+"forms": {}
+},
+"470": {
+"q": "California Gold Nutrition Vitamin D3 2000 IU",
+"found": false
+},
+"471": {
+"q": "NOW Vitamin D-3 & K-2",
+"found": true,
+"dsld_id": "244518",
+"fullName": "Vitamin D-3 & K-2 Liposomal Spray",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"비타민D": [
+25,
+"μg"
+],
+"비타민K": [
+100,
+"μg"
+]
+},
+"forms": {
+"비타민D": "Lanolin",
+"비타민K": "Menaquinone-4"
+}
+},
+"477": {
+"q": "Solgar B-Complex 100",
+"found": true,
+"dsld_id": "238702",
+"fullName": "B-Complex \"100\"",
+"brand": "Solgar",
+"daily_servings": 1,
+"ings": {
+"비타민B1": [
+100,
+"mg"
+],
+"비타민B2": [
+100,
+"mg"
+],
+"나이아신": [
+100,
+"mgNE"
+],
+"비타민B6": [
+100,
+"mg"
+],
+"엽산": [
+666,
+"μg"
+],
+"비오틴": [
+100,
+"μg"
+],
+"판토텐산": [
+100,
+"mg"
+]
+},
+"forms": {
+"비타민B1": "Thiamine Mononitrate, Vitamin B1",
+"비타민B2": "Vitamin B2",
+"나이아신": "Niacinamide, Vitamin B3",
+"비타민B6": "Pyridoxine Hydrochloride",
+"비오틴": "D-Biotin",
+"판토텐산": "D-Calcium Pantothenate, Vitamin B5"
+}
+},
+"478": {
+"q": "Thorne Basic B Complex",
+"found": true,
+"dsld_id": "284189",
+"fullName": "Basic B Complex",
+"brand": "Thorne",
+"daily_servings": 1,
+"ings": {
+"비타민B1": [
+110,
+"mg"
+],
+"비타민B2": [
+10,
+"mg"
+],
+"나이아신": [
+140,
+"mgNE"
+],
+"비타민B6": [
+10,
+"mg"
+],
+"엽산": [
+667,
+"μg"
+],
+"비오틴": [
+400,
+"μg"
+],
+"판토텐산": [
+110,
+"mg"
+]
+},
+"forms": {
+"비타민B1": "Thiamine Hydrochloride",
+"비타민B2": "Riboflavin 5'-Phosphate Sodium",
+"비타민B6": "Pyridoxal 5-Phosphate",
+"판토텐산": "Calcium Pantothenate"
+}
+},
+"479": {
+"q": "Doctor's Best Fully Active B Complex",
+"found": true,
+"dsld_id": "302660",
+"fullName": "Fully Active B Complex with Quatrefolic",
+"brand": "Doctor's Best",
+"daily_servings": 1,
+"ings": {
+"비타민C": [
+40,
+"mg"
+],
+"비타민B1": [
+60,
+"mg"
+],
+"비타민B2": [
+75,
+"mg"
+],
+"나이아신": [
+50,
+"mgNE"
+],
+"비타민B6": [
+50,
+"mg"
+],
+"엽산": [
+400,
+"μg"
+],
+"비오틴": [
+600,
+"μg"
+],
+"판토텐산": [
+100,
+"mg"
+]
+},
+"forms": {
+"비타민C": "Ascorbic Acid",
+"비타민B1": "Thiamine Hydrochloride",
+"비타민B2": "Riboflavin, Riboflavin 5-Phosphate",
+"나이아신": "Niacin, Niacinamide",
+"비타민B6": "Pyridoxal 5-Phosphate, Pyridoxine Hydrochloride",
+"엽산": "Quatrefolic",
+"판토텐산": "D-Calcium Pantothenate"
+}
+},
+"483": {
+"q": "Kirkland Signature Super B-Complex",
+"found": true,
+"dsld_id": "62678",
+"fullName": "Super B-Complex With Electrolytes",
+"brand": "Kirkland Signature",
+"daily_servings": 1,
+"ings": {
+"비타민C": [
+200,
+"mg"
+],
+"비타민B1": [
+100,
+"mg"
+],
+"비타민B2": [
+20,
+"mg"
+],
+"나이아신": [
+25,
+"mgNE"
+],
+"비타민B6": [
+3,
+"mg"
+],
+"엽산": [
+400,
+"μg"
+],
+"비오틴": [
+300,
+"μg"
+],
+"판토텐산": [
+5.5,
+"mg"
+]
+},
+"forms": {
+"비타민B1": "Vitamin B1",
+"비타민B2": "Vitamin B2"
+}
+},
+"485": {
+"q": "Nutricost Vitamin B Complex",
+"found": true,
+"dsld_id": "313359",
+"fullName": "Vitamin B Complex",
+"brand": "Nutricost",
+"daily_servings": 1,
+"ings": {
+"비타민C": [
+40,
+"mg"
+],
+"비타민B1": [
+60,
+"mg"
+],
+"비타민B2": [
+75,
+"mg"
+],
+"비타민B6": [
+50,
+"mg"
+],
+"엽산": [
+400,
+"μg"
+],
+"비오틴": [
+600,
+"μg"
+],
+"판토텐산": [
+100,
+"mg"
+]
+},
+"forms": {
+"비타민C": "Ascorbic Acid",
+"비타민B1": "Thiamine Mononitrate, Vitamin B1",
+"비타민B2": "Vitamin B2",
+"비타민B6": "Pyridoxine Hydrochloride",
+"엽산": "Folic Acid",
+"판토텐산": "D-Calcium Pantothenate"
+}
+},
+"501": {
+"q": "Kirkland Signature Vitamin C 1000 mg",
+"found": true,
+"dsld_id": "287492",
+"fullName": "Turmeric 1000 mg",
+"brand": "Kirkland Signature",
+"daily_servings": 1,
+"ings": {},
+"forms": {}
+},
+"504": {
+"q": "California Gold Nutrition Gold C Vitamin C 1000 mg",
+"found": true,
+"dsld_id": "318836",
+"fullName": "Gold C Vitamin C 1000 mg",
+"brand": "California Gold Nutrition",
+"daily_servings": 1,
+"ings": {
+"비타민C": [
+1000,
+"mg"
+]
+},
+"forms": {
+"비타민C": "Ascorbic Acid"
+}
+},
+"505": {
+"q": "NOW C-1000",
+"found": true,
+"dsld_id": "335212",
+"fullName": "Buffered C-1000 Complex",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"비타민C": [
+1000,
+"mg"
+],
+"칼슘": [
+100,
+"mg"
+]
+},
+"forms": {
+"비타민C": "Calcium Ascorbate",
+"칼슘": "Calcium Ascorbate"
+}
+},
+"516": {
+"q": "Solgar Magnesium with Vitamin B6",
+"found": true,
+"dsld_id": "218430",
+"fullName": "Magnesium with Vitamin B6",
+"brand": "Solgar",
+"daily_servings": 1,
+"ings": {
+"비타민B6": [
+25,
+"mg"
+],
+"마그네슘": [
+400,
+"mg"
+]
+},
+"forms": {
+"비타민B6": "Pyridoxine Hydrochloride",
+"마그네슘": "Magnesium Oxide"
+}
+},
+"523": {
+"q": "Nature Made Calcium Magnesium Zinc Vitamin D3",
+"found": true,
+"dsld_id": "279715",
+"fullName": "Calcium Magnesium Zinc",
+"brand": "Nature Made",
+"daily_servings": 1,
+"ings": {
+"비타민D": [
+5,
+"μg"
+],
+"칼슘": [
+333,
+"μg"
+],
+"마그네슘": [
+133,
+"mg"
+],
+"아연": [
+5,
+"mg"
+]
+},
+"forms": {
+"비타민D": "Cholecalciferol",
+"칼슘": "Calcium Carbonate",
+"마그네슘": "Magnesium Oxide",
+"아연": "Zinc Sulfate"
+}
+},
+"524": {
+"q": "NOW Magnesium Glycinate",
+"found": true,
+"dsld_id": "245895",
+"fullName": "Magnesium Glycinate",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"마그네슘": [
+200,
+"mg"
+]
+},
+"forms": {}
+},
+"525": {
+"q": "Solgar Calcium Magnesium with Vitamin D3",
+"found": true,
+"dsld_id": "217539",
+"fullName": "Calcium Magnesium with Vitamin D3",
+"brand": "Solgar",
+"daily_servings": 1,
+"ings": {
+"비타민D": [
+10,
+"μg"
+],
+"칼슘": [
+1000,
+"mg"
+],
+"마그네슘": [
+500,
+"mg"
+]
+},
+"forms": {
+"비타민D": "Cholecalciferol",
+"칼슘": "Calcium Citrate",
+"마그네슘": "Magnesium Citrate, Magnesium Oxide"
+}
+},
+"543": {
+"q": "Blackmores Odourless Fish Oil Mini Caps",
+"found": false
+},
+"544": {
+"q": "Kirkland Signature Omega-3 Fish Oil",
+"found": true,
+"dsld_id": "207311",
+"fullName": "Fish Oil 1200 mg",
+"brand": "Kirkland Signature",
+"daily_servings": 1,
+"ings": {
+"EPA+DHA": [
+274,
+"mg"
+]
+},
+"forms": {}
+},
+"545": {
+"q": "Sports Research Triple Strength Omega-3 Fish Oil",
+"found": true,
+"dsld_id": "240157",
+"fullName": "Triple Strength Omega-3",
+"brand": "SR SportsResearch",
+"daily_servings": 1,
+"ings": {},
+"forms": {}
+},
+"565": {
+"q": "Jarrow Formulas Jarro-Dophilus EPS",
+"found": true,
+"dsld_id": "288785",
+"fullName": "Jarro-Dophilus EPS",
+"brand": "Jarrow Formulas",
+"daily_servings": 1,
+"ings": {},
+"forms": {}
+},
+"601": {
+"q": "Blackmores Milk Thistle",
+"found": false
+},
+"605": {
+"q": "NOW Silymarin Milk Thistle Extract 2X",
+"found": true,
+"dsld_id": "36084",
+"fullName": "Silymarin Milk Thistle Extract 2X - 300 mg with Artichoke & Dandelion",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"실리마린": [
+300,
+"mg"
+]
+},
+"forms": {
+"실리마린": "Silymarin Flavonoids"
+}
+},
+"619": {
+"q": "Solgar MSM 1000 mg",
+"found": true,
+"dsld_id": "201417",
+"fullName": "MSM (Methylsulfonylmethane) 1000 mg",
+"brand": "Solgar",
+"daily_servings": 2,
+"ings": {
+"MSM": [
+2000,
+"mg"
+]
+},
+"forms": {}
+},
+"622": {
+"q": "Schiff Move Free Advanced Plus MSM",
+"found": true,
+"dsld_id": "277601",
+"fullName": "Move Free Advanced plus MSM + Vitamin D3",
+"brand": "Schiff",
+"daily_servings": 1,
+"ings": {
+"비타민D": [
+50,
+"μg"
+],
+"글루코사민": [
+1500,
+"mg"
+],
+"콘드로이친": [
+200,
+"mg"
+],
+"칼슘": [
+216,
+"mg"
+],
+"MSM": [
+750,
+"mg"
+]
+},
+"forms": {
+"비타민D": "Cholecalciferol"
+}
+},
+"623": {
+"q": "Blackmores Glucosamine",
+"found": false
+},
+"624": {
+"q": "Kirkland Signature Glucosamine with MSM",
+"found": true,
+"dsld_id": "275999",
+"fullName": "Extra Strength Glucosamine HCl 1500 mg with MSM 1500 mg",
+"brand": "Kirkland Signature",
+"daily_servings": 1,
+"ings": {
+"글루코사민": [
+1500,
+"mg"
+],
+"MSM": [
+1500,
+"mg"
+]
+},
+"forms": {}
+},
+"625": {
+"q": "Doctor's Best MSM 1500 mg",
+"found": true,
+"dsld_id": "59869",
+"fullName": "Best MSM 1500",
+"brand": "Doctor's Best",
+"daily_servings": 1,
+"ings": {
+"MSM": [
+1500.0,
+"mg"
+]
+},
+"forms": {}
+},
+"641": {
+"q": "NOW CoQ10 100 mg",
+"found": true,
+"dsld_id": "314117",
+"fullName": "CoQ10 100 mg",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"코엔자임Q10": [
+100,
+"mg"
+]
+},
+"forms": {}
+},
+"642": {
+"q": "Jarrow Formulas Red Yeast Rice + CoQ10",
+"found": true,
+"dsld_id": "265046",
+"fullName": "Red Yeast Rice",
+"brand": "Jarrow Formulas",
+"daily_servings": 1,
+"ings": {
+"홍국": [
+1200,
+"mg"
+],
+"코엔자임Q10": [
+100,
+"mg"
+]
+},
+"forms": {
+"코엔자임Q10": "Ubiquinone"
+}
+},
+"643": {
+"q": "NOW Red Yeast Rice 1200 mg",
+"found": true,
+"dsld_id": "210964",
+"fullName": "Red Yeast Rice 1200 mg",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"칼슘": [
+150,
+"mg"
+],
+"홍국": [
+1200.0,
+"mg"
+]
+},
+"forms": {
+"칼슘": "Calcium Carbonate"
+}
+},
+"658": {
+"q": "NOW L-Theanine 200 mg",
+"found": false
+},
+"659": {
+"q": "NOW Saw Palmetto Extract 320 mg",
+"found": true,
+"dsld_id": "245847",
+"fullName": "Saw Palmetto Extract 320 mg",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"쏘팔메토 추출물": [
+320,
+"mg"
+]
+},
+"forms": {
+"쏘팔메토 추출물": "Fatty Acids"
+}
+},
+"660": {
+"q": "NOW Saw Palmetto Berries 550 mg",
+"found": true,
+"dsld_id": "53059",
+"fullName": "Saw Palmetto Berries 550 mg",
+"brand": "NOW",
+"daily_servings": 2,
+"ings": {
+"쏘팔메토 추출물": [
+2200.0,
+"mg"
+]
+},
+"forms": {}
+},
+"661": {
+"q": "NOW Prostate Health",
+"found": true,
+"dsld_id": "314105",
+"fullName": "Clinical Strength Prostate Health",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"비타민D": [
+10,
+"μg"
+],
+"아연": [
+15,
+"mg"
+],
+"셀렌": [
+70,
+"μg"
+],
+"쏘팔메토 추출물": [
+320,
+"mg"
+],
+"라이코펜": [
+10,
+"mg"
+],
+"녹차추출물": [
+100,
+"mg"
+]
+},
+"forms": {
+"비타민D": "Vitamin D3",
+"아연": "Albion Zinc Bisglycinate",
+"셀렌": "Albion Selenium Glycinate Complex",
+"쏘팔메토 추출물": "Fatty Acids",
+"라이코펜": "Tomato Extract",
+"녹차추출물": "EGCG"
+}
+},
+"662": {
+"q": "Swanson Saw Palmetto 540 mg",
+"found": true,
+"dsld_id": "266967",
+"fullName": "Saw Palmetto 540 mg",
+"brand": "Swanson",
+"daily_servings": 2,
+"ings": {
+"쏘팔메토 추출물": [
+1080,
+"mg"
+]
+},
+"forms": {}
+},
+"663": {
+"q": "Life Extension Ultra Prostate Formula",
+"found": true,
+"dsld_id": "26181",
+"fullName": "Children's Formula Life Extension Mix Natural Berry Flavor",
+"brand": "Life Extension",
+"daily_servings": 1,
+"ings": {
+"비타민A": [
+1050,
+"μgRAE"
+],
+"비타민C": [
+120,
+"mg"
+],
+"비타민D": [
+10.0,
+"μg"
+],
+"비타민E": [
+20.1,
+"mgα-TE"
+],
+"비타민B1": [
+3,
+"mg"
+],
+"비타민B2": [
+1.7,
+"mg"
+],
+"나이아신": [
+20,
+"mgNE"
+],
+"비타민B6": [
+2,
+"mg"
+],
+"엽산": [
+400,
+"μg"
+],
+"비오틴": [
+300,
+"μg"
+],
+"판토텐산": [
+10,
+"mg"
+],
+"칼슘": [
+100,
+"mg"
+],
+"요오드": [
+150,
+"μg"
+],
+"마그네슘": [
+50,
+"mg"
+],
+"아연": [
+10,
+"mg"
+],
+"셀렌": [
+25,
+"μg"
+],
+"구리": [
+0.5,
+"mg"
+],
+"망간": [
+2,
+"mg"
+],
+"몰리브덴": [
+20,
+"μg"
+],
+"코엔자임Q10": [
+1,
+"mg"
+],
+"루테인": [
+5,
+"mg"
+]
+},
+"forms": {
+"비타민A": "Beta-Carotene",
+"비타민C": "Ascorbic Acid",
+"비타민D": "Cholecalciferol",
+"비타민E": "D-Alpha-Tocopheryl Succinate",
+"비타민B1": "Thiamine Hydrochloride, Vitamin B1",
+"비타민B2": "Vitamin B2",
+"나이아신": "Niacinamide, Vitamin B3",
+"비타민B6": "Pyridoxine Hydrochloride",
+"엽산": "Folic Acid",
+"판토텐산": "D-Calcium Pantothenate",
+"칼슘": "Calcium Citrate",
+"요오드": "Potassium Iodide",
+"마그네슘": "Magnesium Oxide",
+"아연": "Zinc Oxide",
+"셀렌": "L-Selenomethionine",
+"구리": "cupric sulfate",
+"망간": "Manganese Sulfate",
+"몰리브덴": "Molybdenum Amino Acid Chelate"
+}
+},
+"664": {
+"q": "Nature's Bounty Saw Palmetto 450 mg",
+"found": true,
+"dsld_id": "4138",
+"fullName": "Saw Palmetto",
+"brand": "Nature's Bounty",
+"daily_servings": 1,
+"ings": {
+"쏘팔메토 추출물": [
+250,
+"mg"
+]
+},
+"forms": {}
+},
+"665": {
+"q": "Doctor's Best Saw Palmetto 320 mg",
+"found": true,
+"dsld_id": "269286",
+"fullName": "Saw Palmetto 320 mg",
+"brand": "Doctor's Best",
+"daily_servings": 1,
+"ings": {},
+"forms": {}
+},
+"726": {
+"q": "NOW EGCg Green Tea Extract 400 mg",
+"found": true,
+"dsld_id": "315764",
+"fullName": "EGCg Green Tea Extract - 400 mg",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"녹차추출물": [
+400,
+"mg"
+],
+"EGCG": [
+200,
+"mg"
+]
+},
+"forms": {
+"녹차추출물": "Total Catechins"
+}
+},
+"742": {
+"q": "California Gold Nutrition CollagenUP",
+"found": true,
+"dsld_id": "318828",
+"fullName": "CollagenUP Unflavored",
+"brand": "California Gold Nutrition",
+"daily_servings": 1,
+"ings": {
+"비타민C": [
+90,
+"mg"
+],
+"콜라겐": [
+5000,
+"mg"
+]
+},
+"forms": {
+"비타민C": "Calcium Ascorbate",
+"콜라겐": "Barramundi, Catfish, Cod, Haddock, Ling, Pangasius, Salmon, Snapper, Tilapia, Trout"
+}
+},
+"753": {
+"q": "NOW Glutathione 500 mg",
+"found": true,
+"dsld_id": "314360",
+"fullName": "Glutathione 500 mg",
+"brand": "NOW",
+"daily_servings": 1,
+"ings": {
+"글루타치온": [
+500,
+"mg"
+],
+"실리마린": [
+100,
+"mg"
+]
+},
+"forms": {
+"실리마린": "Silybum marianum Fruit Extract, Silybum marianum Seed Extract"
+}
+}
+}

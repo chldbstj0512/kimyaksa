@@ -18,7 +18,7 @@ export default function ProductDetail() {
   const { session } = useSession();
   const [liked, setLiked] = useState(false);
   const [tab, setTab] = useState<'info' | 'ing' | 'review'>('ing');
-  const [notes, setNotes] = useState<{ fn: string[]; caution: string[] } | null>(null);
+  const [notes, setNotes] = useState<{ fn: string[]; caution: string[]; raw?: { name: string; kind: string }[] } | null>(null);
   useEffect(() => {
     const base = Platform.OS === 'web' ? '' : 'https://kimyaksa.vercel.app';
     fetch(`${base}/notes/${id}.json`).then((r) => (r.ok ? r.json() : null)).then(setNotes).catch(() => setNotes(null));
@@ -96,6 +96,18 @@ export default function ProductDetail() {
               <View style={{ gap: 8 }}>
                 <Text style={T.h2}>식약처 인정 기능성</Text>
                 {notes.fn.map((t) => <Text key={t} style={T.small}>• {t}</Text>)}
+              </View>
+            )}
+            {!!notes?.raw?.length && (
+              <View style={{ gap: 8 }}>
+                <Text style={T.h2}>기능성 원료</Text>
+                {notes.raw.map((r) => (
+                  <View key={r.name} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
+                    <Text style={[T.small, { flex: 1, color: C.ink }]}>{r.name}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: '700', color: r.kind === '개별인정형' ? C.greenDark : C.muted }}>{r.kind === '개별인정형' ? '개별인정' : '고시형'}</Text>
+                  </View>
+                ))}
+                <Text style={T.caption}>개별인정: 원료사가 자료를 내서 식약처에 따로 인정받은 원료예요.</Text>
               </View>
             )}
             {!!p.manufacturer && <Text style={T.small}>제조: {p.manufacturer}</Text>}

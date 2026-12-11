@@ -9,12 +9,29 @@ def clean(s):
     s = re.sub(r'\s+', ' ', (s or '').replace('\r', ' ')).strip()
     parts = [p.strip(' -①②③④⑤⑥⑦⑧⑨⑩·') for p in re.split(r'(?:^|\s)(?:\(\d+\)|\([가-하]\)|\d+\)|\d+\.|[①-⑩]|-\s|※|\[)', s)]
     return [p for p in parts if 3 < len(p) < 200][:6]
+def raws(s):
+    # 원재료 목록에서 기능성 원료(고시형·개별인정형)만 뽑기
+    items, depth, cur = [], 0, ''
+    for ch in s or '':
+        if ch in '([': depth += 1
+        if ch in ')]': depth -= 1
+        if ch == ',' and depth == 0: items.append(cur.strip()); cur = ''
+        else: cur += ch
+    items.append(cur.strip())
+    res, seen = [], set()
+    for it in items:
+        m = re.search(r'\((고시형)\)|\((?:기능성원료인정|개별인정)[^)]*\)', it)
+        if not m: continue
+        kind = '고시형' if m.group(1) else '개별인정형'
+        name = re.sub(r'\((고시형|기능성원료인정[^)]*|개별인정[^)]*)\)', '', it).strip()
+        if name and name not in seen: seen.add(name); res.append({'name': name[:60], 'kind': kind})
+    return res[:12]
 out = {}
 with gzip.open(sys.argv[1], 'rt', encoding='utf-8-sig') as f:
     for r in csv.DictReader(f):
         pid = want.get(r['PRDLST_REPORT_NO'])
         if pid and str(pid) not in out:
-            out[str(pid)] = {'fn': clean(r['PRIMARY_FNCLTY']), 'caution': clean(r['IFTKN_ATNT_MATR_CN'])}
+            out[str(pid)] = {'fn': clean(r['PRIMARY_FNCLTY']), 'caution': clean(r['IFTKN_ATNT_MATR_CN']), 'raw': raws(r['RAWMTRL_NM'])}
 os.makedirs('public/notes', exist_ok=True)
 for k, v in out.items():
     json.dump(v, open(f'public/notes/{k}.json', 'w'), ensure_ascii=False, separators=(',', ':'))

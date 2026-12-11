@@ -114,6 +114,7 @@ export function IngredientPanel({ rows, shared, onShared }: { rows: RefRow[]; sh
           <Text style={{ fontSize: 13, color: C.sub, lineHeight: 20 }}>식사로도 섭취하니 100%를 채울 필요는 없어요. 상한을 넘지 않는 게 더 중요해요.</Text>
         </View>
         {shown.map((x) => <Gauge key={x.r.ingredient + x.r.unit} r={x.r} st={x.st} desc={x.info?.desc} />)}
+        {rows.some((r) => r.source === 'dsld') && <Text style={T.caption}>해외 제품은 미국 NIH 영양제 라벨 DB(DSLD) 기준이에요.</Text>}
         {sorted.length > 5 && (
           <Text onPress={() => setAll(!all)} style={s.more}>{all ? '접기' : `전체 ${sorted.length}개 성분 보기 ›`}</Text>
         )}
@@ -166,6 +167,7 @@ function Gauge({ r, st, desc }: { r: RefRow; st: Status; desc?: string }) {
         </>
       ) : null}
       {desc ? <Text style={s.desc} numberOfLines={1}>{desc}</Text> : null}
+      {r.form ? <Text style={s.form} numberOfLines={1}>원료 · {r.form}</Text> : null}
       {st === 'over' && up ? <Text style={{ color: C.red, fontSize: 12, fontWeight: '700' }}>하루 상한({fmt(up, r.unit)})을 넘어요</Text> : null}
     </View>
   );
@@ -182,6 +184,7 @@ const s = StyleSheet.create({
   tileL: { fontSize: 13, fontWeight: '500', color: C.sub },
   detail: { backgroundColor: C.greenLight, borderRadius: 14, padding: 16 },
   desc: { fontSize: 14, color: '#2f3a35', lineHeight: 21 },
+  form: { fontSize: 12, color: C.muted },
   more: { fontSize: 14, fontWeight: '700', color: C.greenDark, paddingTop: 6 },
   note: { backgroundColor: C.bg, borderRadius: 10, padding: 12 },
   chip: { borderRadius: 999, paddingVertical: 3, paddingHorizontal: 9 },

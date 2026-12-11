@@ -9,8 +9,13 @@ import { C, T } from '@/lib/theme';
 import { track } from '@/lib/track';
 
 export default function Search() {
-  const { cat } = useLocalSearchParams<{ cat?: string }>();
-  const [q, setQ] = useState('');
+  const { cat, q: q0 } = useLocalSearchParams<{ cat?: string; q?: string }>();
+  const [q, setQ] = useState(q0 ?? '');
+  const [lastQ0, setLastQ0] = useState(q0);
+  if (q0 !== lastQ0) {
+    setLastQ0(q0);
+    setQ(q0 ?? '');
+  }
   const [items, setItems] = useState<Product[]>([]);
   const [note, setNote] = useState<string | undefined>();
 

@@ -7,7 +7,8 @@ import { PRODUCT_FIELDS, supabase, type Product } from '@/lib/supabase';
 import { C, T } from '@/lib/theme';
 import { track } from '@/lib/track';
 
-const CATS = ['2030 인기', '멀티비타민', '비타민D', '오메가3', '유산균', '눈(루테인)', '간(밀크씨슬)', '관절', '홍삼'];
+// 고민별 찾기: 두 줄(4개씩)까지만. 누르면 고민 키워드로 검색
+const CONCERNS = ['체중관리', '보습·탄력', '피부건강', '피로회복', '장건강', '눈건강', '수면·긴장', '혈행'];
 
 export default function Home() {
   const [items, setItems] = useState<Product[]>([]);
@@ -46,12 +47,12 @@ export default function Home() {
             <Text style={[T.body, { color: C.muted }]}>제품명·성분 검색 (루테인, 마그네슘)</Text>
           </Pressable>
           <View style={s.hero}>
-            <Text style={T.title}>영양제, 같이 먹어도 될까?</Text>
-            <Text style={T.small}>담으면 겹치는 성분을 알려 드려요</Text>
+            <Text style={T.title}>어떤 게 고민이세요?</Text>
+            <Text style={T.small}>고민을 고르면 맞는 성분의 제품을 보여 드려요</Text>
             <View style={s.chips}>
-              {CATS.map((c) => (
-                <Pressable key={c} style={s.chip} onPress={() => router.push({ pathname: '/search', params: { cat: c } })}>
-                  <Text style={s.chipText}>{c}</Text>
+              {CONCERNS.map((c) => (
+                <Pressable key={c} style={s.chip} onPress={() => router.push({ pathname: '/search', params: { q: c } })}>
+                  <Text style={s.chipText} numberOfLines={1}>{c}</Text>
                 </Pressable>
               ))}
             </View>
@@ -92,7 +93,7 @@ const s = StyleSheet.create({
   timg: { width: 128, height: 128, borderRadius: 16, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   tsrc: { fontSize: 11, fontWeight: '700', color: C.green, marginTop: 4 },
   tname: { fontSize: 14, fontWeight: '600', color: C.ink, lineHeight: 19 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.white },
-  chipText: { fontSize: 14, fontWeight: '600', color: C.greenDark },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8, marginTop: 12 },
+  chip: { width: '23.5%', paddingVertical: 10, borderRadius: 999, backgroundColor: C.white, alignItems: 'center' },
+  chipText: { fontSize: 13, fontWeight: '600', color: C.greenDark },
 });

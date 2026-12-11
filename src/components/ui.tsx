@@ -84,7 +84,7 @@ export function Price({ p, big }: { p: Product; big?: boolean }) {
   );
 }
 
-export type RefRow = { ingredient: string; amount: number; unit: string; daily_ref: number | null; daily_upper: number | null; pct: number | null; ref_note: string | null; form?: string | null; source?: 'mfds' | 'dsld' };
+export type RefRow = { ingredient: string; amount: number; unit: string; daily_ref: number | null; daily_upper: number | null; pct: number | null; ref_note: string | null; form?: string | null; source?: 'mfds' | 'dsld'; ref_kind?: 'nutrient' | 'range' };
 
 const fmt = (n: number, unit: string) => (unit === 'CFU' ? `${(n / 1e8).toLocaleString('ko-KR')}억 CFU` : `${n.toLocaleString('ko-KR')}${unit}`);
 

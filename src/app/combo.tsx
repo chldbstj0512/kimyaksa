@@ -2,9 +2,10 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Button, CautionFoot, Failed, go, Header, IngredientCautions, Loading, Note, Sources, Thumb, TwoPills } from '@/components/dual';
+import { loadCatalog, useCatalog, type Item } from '@/lib/catalog';
 import { cautionsOf, findConflict } from '@/lib/cautions';
 import { D, PILL, X } from '@/lib/design';
-import { amt, compare, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
+import { amt, compare, loadFacts, type Row, type Shared } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 /** 받침에 맞춰 '이/가' */
@@ -16,7 +17,7 @@ function SharedRow({ s, last }: { s: Shared; last: boolean }) {
     <View style={{ paddingVertical: 18, borderBottomWidth: last ? 0 : 1, borderColor: D.line, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
         <Text style={[X.h3, { flexShrink: 1 }]}>{s.ingredient}</Text>
-        <Text style={[X.h3, { marginLeft: 'auto', color: s.over ? D.warn : D.ink }]}>합계 {amt(s.total, s.unit)}</Text>
+        <Text style={[X.h3, { marginLeft: 'auto', color: s.over ? D.warn : D.ink }]}>합계 {amt(s.total, s.row)}</Text>
       </View>
       <View>
         <View style={{ height: 16, borderRadius: 8, backgroundColor: D.bg, flexDirection: 'row', overflow: 'hidden', gap: 2 }}>
@@ -25,8 +26,8 @@ function SharedRow({ s, last }: { s: Shared; last: boolean }) {
         {s.upper != null && <View style={{ position: 'absolute', top: -4, height: 24, width: 2, borderRadius: 1, backgroundColor: D.ink, left: `${Math.min(99.4, (s.upper / scale) * 100)}%` }} />}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 2 }}>
-        {s.parts.map((x) => <View key={x.idx} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: PILL[x.idx % 4].fg }} /><Text style={X.small}>{amt(x.amount, s.unit)}</Text></View>)}
-        {s.upper != null ? <Text style={[X.small, { marginLeft: 'auto' }, s.over && { color: D.warn, fontWeight: '600' }]}>{s.over ? '하루 상한 ' : '상한 '}{amt(s.upper, s.unit)}{s.over ? '을 넘어요' : ''}</Text> : s.pct != null ? <Text style={[X.small, { marginLeft: 'auto' }]}>기준치의 {s.pct.toLocaleString('ko-KR')}%</Text> : null}
+        {s.parts.map((x) => <View key={x.idx} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: PILL[x.idx % 4].fg }} /><Text style={X.small}>{amt(x.amount, s.row)}</Text></View>)}
+        {s.upper != null ? <Text style={[X.small, { marginLeft: 'auto' }, s.over && { color: D.warn, fontWeight: '600' }]}>{s.over ? '하루 상한 ' : '상한 '}{amt(s.upper, s.row)}{s.over ? '을 넘어요' : ''}</Text> : s.pct != null ? <Text style={[X.small, { marginLeft: 'auto' }]}>기준치의 {s.pct.toLocaleString('ko-KR')}%</Text> : null}
       </View>
     </View>
   );
@@ -34,7 +35,7 @@ function SharedRow({ s, last }: { s: Shared; last: boolean }) {
 
 export default function Combo() {
   const idsParam = useLocalSearchParams<{ ids?: string }>().ids ?? '';
-  const { items, failed } = useItems();
+  const { cat, items, failed } = useCatalog();
   const [res, setRes] = useState<{ ids: string; all: Row[][] } | null>(null);
   const [bad, setBad] = useState(false);
   const [asked, setAsked] = useState(false);
@@ -45,25 +46,28 @@ export default function Combo() {
   useEffect(() => {
     let on = true;
     const list = idsParam.split(',').map(Number).filter(Boolean).slice(0, 4);
-    Promise.all(list.map(loadRows)).then((all) => {
+    Promise.all([loadFacts(list), loadCatalog()]).then(([all, book]) => {
       if (!on) return;
       setRes({ ids: idsParam, all });
       const c = compare(all);
-      track('view_combo', { ids: list, shared: c.filter((x) => x.shared).length, over: c.filter((x) => x.over).length, conflict: !!findConflict(all) });
+      track('view_combo', { ids: list, shared: c.filter((x) => x.shared).length, over: c.filter((x) => x.over).length, conflict: !!findConflict(all.map((r) => r.map((x) => x.ingredient)), book) });
     }).catch(() => on && setBad(true));
     return () => { on = false; };
   }, [idsParam]);
 
   if (failed || bad || (items && ids.length < 2)) return <><Header /><Failed /></>;
-  if (!items || !res || res.ids !== idsParam) return <><Header /><Loading /></>;
+  if (!cat || !items || !res || res.ids !== idsParam) return <><Header /><Loading /></>;
   const ps = ids.map((id) => items.find((x) => x.id === id)).filter(Boolean) as Item[];
   const found = compare(res.all);
   const shared = found.filter((x) => x.shared);
   const over = found.filter((x) => x.over);
+  const upperSources = [...new Set(found.flatMap((x) => x.row.upper_source ?? []))];
   const solo = found.filter((x) => !x.shared);
   const empty = ps.filter((_, i) => !res.all[i]?.length);
   const known = res.all.filter((r) => r.length).length;
-  const conflict = findConflict(res.all);
+  const ings = res.all.map((r) => r.map((x) => x.ingredient));
+  const conflict = findConflict(ings, cat);
+  const cautions = ings.map((x) => cautionsOf(x, cat));
   const title = conflict ? (ps.length === 2 ? '이 두 제품은 같이 먹지 않는 게 좋아요' : `이 중 ${conflict.products.length}개는 같이 먹지 않는 게 좋아요`)
     : over.length ? `${over[0].ingredient}${iga(over[0].ingredient)} 하루 상한을 넘어요`
     : shared.length ? `겹치는 성분이 ${shared.length}가지 있어요`
@@ -101,7 +105,7 @@ export default function Combo() {
         <View style={{ paddingHorizontal: 20, paddingTop: 24, gap: 10 }}>
           {ps.map((p, i) => {
             const rows = res.all[i] ?? [];
-            const n = cautionsOf(rows).length;
+            const n = cautions[i].length;
             return (
               <View key={p.id} style={n ? { borderWidth: 1, borderColor: D.line, borderRadius: 24, padding: 18, gap: 18 } : null}>
                 <Pressable onPress={() => { track('combo_product_open', { product_id: p.id }); go(`/p/${p.id}`); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -109,7 +113,7 @@ export default function Combo() {
                   <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PILL[i % 4].fg }} />
                   <View style={{ flex: 1 }}><Text style={X.cap}>{p.brand}</Text><Text style={[X.body, { fontWeight: '600' }]} numberOfLines={2}>{p.name}</Text></View>
                 </Pressable>
-                {n > 0 && <IngredientCautions rows={rows} />}
+                {n > 0 && <IngredientCautions list={cautions[i]} />}
                 {n > 0 && rows.length > 1 && <Text style={X.cap}>이 밖의 성분은 등록된 주의 정보가 없어요</Text>}
               </View>
             );
@@ -118,7 +122,7 @@ export default function Combo() {
           {ids.length < 4 && <Pressable onPress={() => { track('combo_add_more', { n: ids.length }); go(`/find?with=${ids.join(',')}`); }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={X.h3}>+ 하나 더 넣기</Text></Pressable>}
         </View>
 
-        <CautionFoot all={res.all} />
+        <CautionFoot list={cautions.flat()} />
         {solo.length > 0 && (
           <View style={{ paddingHorizontal: 20, paddingTop: 28 }}>
             <Text style={X.h2}>한 제품만으로 상한을 넘는 성분</Text>
@@ -140,7 +144,7 @@ export default function Combo() {
           <Button tone="line" label={copied ? '링크를 복사했어요' : '결과 공유하기'} onPress={share} />
           <Pressable onPress={() => { track('combo_restart'); go('/'); }} accessibilityRole="button" style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={[X.small, { color: D.ink, fontWeight: '600' }]}>다른 영양제 확인하기</Text></Pressable>
         </View>
-        {found.some((x) => x.upper != null) && <View style={{ paddingHorizontal: 20, paddingBottom: 16 }}><Sources list={['보건복지부, 2025 한국인 영양소 섭취기준 (성인 상한섭취량)']} /></View>}
+        {upperSources.length > 0 && <View style={{ paddingHorizontal: 20, paddingBottom: 16 }}><Sources list={upperSources} /></View>}
         <Note>참고용 정보이고 진단이나 처방이 아니에요. 드시는 약이 있거나 질환, 임신·수유 중이라면 의사나 약사에게 먼저 확인해 주세요. 식사로 먹는 양은 포함하지 않았어요.</Note>
       </ScrollView>
     </View>

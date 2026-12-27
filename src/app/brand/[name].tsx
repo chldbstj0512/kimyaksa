@@ -1,28 +1,21 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Failed, go, Header, ItemRow, Loading } from '@/components/dual';
 import { D, PILL, X } from '@/lib/design';
-import { useItems } from '@/lib/nutrition';
-import { supabase } from '@/lib/supabase';
+import { useCatalog } from '@/lib/catalog';
 import { track } from '@/lib/track';
 
 export default function Brand() {
   const { name = '' } = useLocalSearchParams<{ name: string }>();
-  const { items, failed } = useItems();
+  const { items, failed } = useCatalog();
   const list = items?.filter((p) => p.brand === name).sort((a, b) => Number(b.hasData) - Number(a.hasData));
-  const ids = list?.filter((p) => p.hasData).map((p) => p.id).join(',') ?? '';
-  const total = ids ? ids.split(',').length : 0;
-  const [top, setTop] = useState<[string, number][]>([]);
+  const known = list?.filter((p) => p.hasData) ?? [];
+  const total = known.length;
+  const count = new Map<string, number>();
+  known.forEach((p) => p.ings.forEach((x) => count.set(x, (count.get(x) ?? 0) + 1)));
+  const top = [...count].sort((a, b) => b[1] - a[1]).slice(0, 5);
   useEffect(() => { track('view_brand', { brand: name }); }, [name]);
-  useEffect(() => {
-    if (!ids) return;
-    supabase.from('product_ingredients').select('product_id,ingredient').in('product_id', ids.split(',').map(Number)).then(({ data }) => {
-      const m = new Map<string, Set<number>>();
-      data?.forEach((r) => m.set(r.ingredient, (m.get(r.ingredient) ?? new Set()).add(r.product_id)));
-      setTop([...m.entries()].map(([k, v]) => [k, v.size] as [string, number]).sort((a, b) => b[1] - a[1]).slice(0, 5));
-    });
-  }, [ids]);
   return (
     <View style={{ flex: 1 }}>
       <Header />

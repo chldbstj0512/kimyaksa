@@ -3,13 +3,11 @@ import { useEffect, useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Failed, go, Loading, Thumb, TwoPills } from '@/components/dual';
 import { D, F, PILL, X } from '@/lib/design';
-import { useItems, type Item } from '@/lib/nutrition';
+import { useCatalog, type Item } from '@/lib/catalog';
 import { track } from '@/lib/track';
 
-const KINDS = ['멀티비타민', '비타민D', '오메가3', '유산균', '루테인', '마그네슘', '비타민C'];
-
 export default function Home() {
-  const { items, failed } = useItems();
+  const { cat, items, failed } = useCatalog();
   useEffect(() => { track('view_home', { v: 'dual1' }); }, []);
   const brands = useMemo(() => {
     const m = new Map<string, Item[]>();
@@ -27,9 +25,9 @@ export default function Home() {
           <Text style={[X.body, { flex: 1, color: D.muted }]}>영양제 이름으로 성분 보기</Text>
           <Ionicons name="search" size={22} color={D.ink} />
         </Pressable>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
-          {KINDS.map((k) => (
-            <Pressable key={k} onPress={() => { track('kind_click', { kind: k }); go(`/find?q=${encodeURIComponent(k)}`); }} accessibilityRole="button" style={s.chip}><Text style={[X.small, { color: D.ink }]}>{k}</Text></Pressable>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 8, minHeight: 40 }}>
+          {(cat?.chips ?? []).map(({ label: k, query }) => (
+            <Pressable key={k} onPress={() => { track('kind_click', { kind: k }); go(`/find?q=${encodeURIComponent(query)}`); }} accessibilityRole="button" style={s.chip}><Text style={[X.small, { color: D.ink }]}>{k}</Text></Pressable>
           ))}
         </ScrollView>
       </View>
@@ -40,10 +38,12 @@ export default function Home() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 14 }}><Text style={X.h3}>영양제 두 개 고르기</Text><Ionicons name="arrow-forward" size={18} color={D.ink} /></View>
       </Pressable>
 
-      <Pressable onPress={() => { track('diet_open', { from: 'home' }); go('/diet'); }} accessibilityRole="button" style={({ pressed }) => [s.combo, { marginTop: 12, backgroundColor: PILL[0].bg }, pressed && { opacity: 0.9 }]}>
-        <Text style={X.h1}>다이어트 보조제,{'\n'}같이 먹어도 되는 조합일까?</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 14 }}><Text style={X.h3}>내가 먹는 보조제 고르기</Text><Ionicons name="arrow-forward" size={18} color={D.ink} /></View>
-      </Pressable>
+      {cat?.themes.map((t) => (
+        <Pressable key={t.slug} onPress={() => { track('theme_open', { theme: t.slug }); go(`/theme/${t.slug}`); }} accessibilityRole="button" style={({ pressed }) => [s.combo, { marginTop: 12, backgroundColor: PILL[0].bg }, pressed && { opacity: 0.9 }]}>
+          <Text style={X.h1}>{t.home_title}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 14 }}><Text style={X.h3}>{t.home_cta}</Text><Ionicons name="arrow-forward" size={18} color={D.ink} /></View>
+        </Pressable>
+      ))}
 
       <View style={{ paddingTop: 44 }}>
         <Text style={[X.h2, { paddingHorizontal: 20, paddingBottom: 8 }]}>브랜드별로 보기</Text>

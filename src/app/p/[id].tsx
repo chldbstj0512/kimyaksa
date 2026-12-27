@@ -3,36 +3,36 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, CautionFoot, Failed, go, Header, IngredientCautions, Loading, Note, Thumb } from '@/components/dual';
-import type { Purpose } from '@/data/ingredientInfo';
+import { useCatalog } from '@/lib/catalog';
 import { cautionsOf } from '@/lib/cautions';
 import { D, PILL, X } from '@/lib/design';
-import { amt, infoOf, isOver, loadRows, pctOf, upperOf, useItems, type Row } from '@/lib/nutrition';
+import { amt, isOver, loadFacts, pctOf, type Row } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 const A = PILL[0];
 
 export default function ProductPage() {
   const id = Number(useLocalSearchParams<{ id: string }>().id);
-  const { items, failed } = useItems();
+  const { cat, items, failed } = useCatalog();
   const p = items?.find((x) => x.id === id);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [bad, setBad] = useState(false);
-  const [sel, setSel] = useState<Purpose | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
   useEffect(() => {
     let on = true;
-    loadRows(id).then((r) => { if (on) { setRows(r); track('view_ingredients', { product_id: id, count: r.length }); } }).catch(() => on && setBad(true));
+    loadFacts([id]).then(([r]) => { if (on) { setRows(r); track('view_ingredients', { product_id: id, count: r.length }); } }).catch(() => on && setBad(true));
     return () => { on = false; };
   }, [id]);
 
   const purposes = useMemo(() => {
-    const m = new Map<Purpose, number>();
-    rows?.forEach((r) => infoOf(r.ingredient)?.purposes.forEach((x) => m.set(x, (m.get(x) ?? 0) + 1)));
+    const m = new Map<string, number>();
+    rows?.forEach((r) => r.purposes.forEach((x) => m.set(x, (m.get(x) ?? 0) + 1)));
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [rows]);
   const max = purposes[0]?.[1] ?? 1;
-  const shown = (rows ?? []).filter((r) => !sel || infoOf(r.ingredient)?.purposes.includes(sel)).sort((a, b) => (pctOf(b) ?? -1) - (pctOf(a) ?? -1));
+  const shown = (rows ?? []).filter((r) => !sel || r.purposes.includes(sel)).sort((a, b) => (pctOf(b) ?? -1) - (pctOf(a) ?? -1));
   const pcts = (rows ?? []).map((r) => pctOf(r));
   const groups = [
     { label: '기준치 이상', n: pcts.filter((x) => x != null && x >= 100).length, c: A.fg },
@@ -41,7 +41,8 @@ export default function ProductPage() {
   ];
 
   if (failed || bad) return <><Header /><Failed /></>;
-  if (!p || !rows) return <><Header />{items && !p ? <Failed /> : <Loading />}</>;
+  if (!cat || !p || !rows) return <><Header />{items && !p ? <Failed /> : <Loading />}</>;
+  const cautions = cautionsOf(rows.map((r) => r.ingredient), cat);
   return (
     <View style={{ flex: 1 }}>
       <Header />
@@ -66,7 +67,7 @@ export default function ProductPage() {
               ))}</View>
             </View>
 
-            {cautionsOf(rows).length > 0 && <View style={{ paddingTop: 40 }}><View style={{ paddingHorizontal: 20, gap: 18 }}><Text style={X.h2}>뭐랑 같이 먹으면 안 될까요?</Text><IngredientCautions rows={rows} /></View><CautionFoot all={[rows]} /></View>}
+            {cautions.length > 0 && <View style={{ paddingTop: 40 }}><View style={{ paddingHorizontal: 20, gap: 18 }}><Text style={X.h2}>뭐랑 같이 먹으면 안 될까요?</Text><IngredientCautions list={cautions} /></View><CautionFoot list={cautions} /></View>}
             {purposes.length > 0 && (
               <View style={{ paddingTop: 44, gap: 16 }}>
                 <Text style={[X.h2, { paddingHorizontal: 20 }]}>어디에 관련된 성분일까요?</Text>
@@ -88,12 +89,12 @@ export default function ProductPage() {
             <View style={{ paddingTop: 44 }}>
               <Text style={[X.h2, { paddingHorizontal: 20, paddingBottom: 6 }]}>{sel ? `${sel} 관련 성분` : '전체 성분'} {shown.length}</Text>
               {shown.map((r) => {
-                const pct = pctOf(r); const info = infoOf(r.ingredient); const key = r.ingredient + r.unit; const on = open === key; const up = upperOf(r);
+                const pct = pctOf(r); const key = r.ingredient + r.unit; const on = open === key; const up = r.upper;
                 return (
                   <Pressable key={key} onPress={() => { setOpen(on ? null : key); if (!on) track('ingredient_open', { product_id: id, ingredient: r.ingredient }); }} accessibilityRole="button" accessibilityState={{ expanded: on }} style={s.ing}>
                     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
                       <Text style={[X.h3, { flexShrink: 1 }]}>{r.ingredient}</Text>
-                      <Text style={[X.body, { marginLeft: 'auto' }]}>{amt(r.amount, r.unit)}</Text>
+                      <Text style={[X.body, { marginLeft: 'auto' }]}>{amt(r.amount, r)}</Text>
                       <Ionicons name={on ? 'chevron-up' : 'chevron-down'} size={16} color={D.muted} style={{ alignSelf: 'center' }} />
                     </View>
                     {pct != null && (
@@ -102,11 +103,11 @@ export default function ProductPage() {
                         <Text style={[X.cap, { minWidth: 96, textAlign: 'right' }]}>기준치의 {pct.toLocaleString('ko-KR')}%</Text>
                       </View>
                     )}
-                    {isOver(r.amount, up) && <Text style={[X.small, { color: D.warn, fontWeight: '600', marginTop: 6 }]}>하루 상한 {amt(up!, r.unit)}을 넘어요. 드시기 전에 의사나 약사와 상의해 보세요.</Text>}
+                    {isOver(r.amount, up) && <Text style={[X.small, { color: D.warn, fontWeight: '600', marginTop: 6 }]}>하루 상한 {amt(up!, r)}을 넘어요. 드시기 전에 의사나 약사와 상의해 보세요.</Text>}
                     {on && (
                       <View style={{ paddingTop: 10, gap: 4 }}>
-                        <Text style={X.small}>{info ? `${info.official}.` : '아직 설명을 준비하지 못했어요.'}</Text>
-                        {pct != null && <Text style={X.small}>하루 기준치 {amt(r.daily_ref!, r.unit)}{up ? `, 하루 상한 ${amt(up, r.unit)}` : ''}</Text>}
+                        <Text style={X.small}>{r.official ? `${r.official}.` : '아직 설명을 준비하지 못했어요.'}</Text>
+                        {pct != null && <Text style={X.small}>하루 기준치 {amt(r.daily_ref!, r)}{up ? `, 하루 상한 ${amt(up, r)}` : ''}</Text>}
                       </View>
                     )}
                   </Pressable>

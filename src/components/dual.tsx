@@ -3,10 +3,9 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
-import { cautionsOf } from '@/lib/cautions';
+import type { Caution } from '@/lib/cautions';
 import { D, F, PILL, X } from '@/lib/design';
-import type { Item, Row } from '@/lib/nutrition';
-import { imageUrl } from '@/lib/supabase';
+import type { Item } from '@/lib/catalog';
 import { track } from '@/lib/track';
 
 export const go = (path: string) => router.push(path as never);
@@ -45,10 +44,10 @@ export function Button({ label, onPress, tone = 'dark', disabled }: { label: str
 }
 
 export function Thumb({ p, size = 64, tint = D.bg }: { p: Item; size?: number; tint?: string }) {
-  const uri = p.image_url ?? imageUrl(p.list_no);
+  const uri = p.image_url;
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.22, backgroundColor: tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-      <Image source={{ uri: size <= 120 ? uri.replace('/img/f/', '/img/t/') : uri }} style={{ width: size * 0.8, height: size * 0.8, mixBlendMode: 'multiply' }} contentFit="contain" transition={150} accessibilityLabel={p.name} />
+      {!uri ? <TwoPills size={size * 0.24} /> : <Image source={{ uri: size <= 120 ? uri.replace('/img/f/', '/img/t/') : uri }} style={{ width: size * 0.8, height: size * 0.8, mixBlendMode: 'multiply' }} contentFit="contain" transition={150} accessibilityLabel={p.name} />}
     </View>
   );
 }
@@ -82,8 +81,8 @@ export function Sources({ list }: { list: string[] }) {
 }
 
 /** 성분 이름 → 위험 한 줄 → 같이 먹지 않을 것(✕)과 상관없는 것(○) */
-export function IngredientCautions({ rows }: { rows: Pick<Row, 'ingredient'>[] }) {
-  return cautionsOf(rows).map((c) => (
+export function IngredientCautions({ list }: { list: Caution[] }) {
+  return list.map((c) => (
     <View key={c.name} style={{ gap: 10 }}>
       <View><Text style={X.h3}>{c.name}</Text><Text style={X.small}>{c.risk}</Text></View>
       <View style={{ gap: 8 }}>
@@ -101,9 +100,9 @@ export function IngredientCautions({ rows }: { rows: Pick<Row, 'ingredient'>[] }
 }
 
 /** 상담 안내와 접어 둔 근거 자료 */
-export function CautionFoot({ all }: { all: Pick<Row, 'ingredient'>[][] }) {
+export function CautionFoot({ list }: { list: Caution[] }) {
   const [open, setOpen] = useState(false);
-  const sources = [...new Set(all.flatMap((rows) => cautionsOf(rows).flatMap((c) => c.sources)))];
+  const sources = [...new Set(list.flatMap((c) => c.sources))];
   if (!sources.length) return null;
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>

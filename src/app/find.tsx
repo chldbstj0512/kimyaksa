@@ -4,30 +4,30 @@ import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { back, Button, Failed, go, ItemRow, Loading, Thumb } from '@/components/dual';
 import { D, F, PILL, X } from '@/lib/design';
-import { cleanQuery, searchItems, useItems, type Item } from '@/lib/nutrition';
+import { cleanQuery, searchItems, useCatalog, type Item } from '@/lib/catalog';
 import { track } from '@/lib/track';
 
 /** 검색. mode=combo 면 두 개를 고르고, with=ids 면 이미 고른 것에 하나를 더한다 */
 export default function Find() {
   const p = useLocalSearchParams<{ q?: string; mode?: string; with?: string }>();
-  const { items, failed } = useItems();
+  const { cat, items, failed } = useCatalog();
   const [q, setQ] = useState(p.q ?? '');
   const [picked, setPicked] = useState<number[]>(() => (p.with ?? '').split(',').map(Number).filter(Boolean));
   const [sent, setSent] = useState('');
   const combo = p.mode === 'combo' || !!p.with;
 
-  const list = useMemo(() => {
-    if (!items) return [];
-    const base = cleanQuery(q) ? searchItems(items, q) : items.filter((x) => x.hasData).slice(0, 30);
-    return base.filter((x) => !picked.includes(x.id));
-  }, [items, q, picked]);
+  const { list, note } = useMemo(() => {
+    if (!cat) return { list: [], note: null };
+    const r = cleanQuery(q) ? searchItems(cat, q) : { list: cat.products.filter((x) => x.hasData).slice(0, 30), note: null };
+    return { note: r.note, list: r.list.filter((x) => !picked.includes(x.id)) };
+  }, [cat, q, picked]);
   const chosen = picked.map((id) => items?.find((x) => x.id === id)).filter(Boolean) as Item[];
 
   useEffect(() => {
-    if (!q.trim() || !items) return;
-    const t = setTimeout(() => track('search', { q: q.trim().slice(0, 60), results: searchItems(items, q).length, combo }), 900);
+    if (!q.trim() || !cat) return;
+    const t = setTimeout(() => track('search', { q: q.trim().slice(0, 60), results: searchItems(cat, q).list.length, combo }), 900);
     return () => clearTimeout(t);
-  }, [q, items, combo]);
+  }, [q, cat, combo]);
 
   const pick = (x: Item) => {
     track('select_product', { product_id: x.id, nth: picked.length + 1, combo });
@@ -65,6 +65,7 @@ export default function Find() {
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => <ItemRow p={item} onPress={() => pick(item)} />}
           contentContainerStyle={{ paddingBottom: 40 }}
+          ListHeaderComponent={note ? <Text style={[X.small, { paddingHorizontal: 20, paddingBottom: 8 }]}>{note}</Text> : undefined}
           ListFooterComponent={cleanQuery(q).length > 1 ? (
             <View style={{ padding: 20, gap: 12 }}>
               <Text style={X.small}>{list.length ? '찾는 제품이 없나요?' : `‘${q.trim()}’은 아직 없어요. 이름을 다르게 적어보거나 알려주세요.`}</Text>

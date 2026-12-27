@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, CautionFoot, Failed, go, Header, IngredientCautions, Loading, Note, Thumb } from '@/components/dual';
 import type { Purpose } from '@/data/ingredientInfo';
+import { cautionsOf } from '@/lib/cautions';
 import { D, PILL, X } from '@/lib/design';
-import { amt, cautionsOf, infoOf, isOver, loadRows, pctOf, upperOf, useItems, type Row } from '@/lib/nutrition';
+import { amt, infoOf, isOver, loadRows, pctOf, upperOf, useItems, type Row } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 const A = PILL[0];

@@ -2,8 +2,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, Failed, go, Header, ItemRow, Loading, Sources } from '@/components/dual';
+import { RULES } from '@/data/cautions';
 import { D, X } from '@/lib/design';
-import { GARCINIA_SOURCE, loadFatProducts, useItems, type Item } from '@/lib/nutrition';
+import { loadDietProducts, useItems, type Item } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 const KINDS = ['전체', '가르시니아', '카테킨'];
@@ -19,7 +20,7 @@ export default function Diet() {
   useEffect(() => {
     track('view_diet');
     let on = true;
-    loadFatProducts().then((m) => on && setFat(m)).catch(() => on && setBad(true));
+    loadDietProducts().then((m) => on && setFat(m)).catch(() => on && setBad(true));
     return () => { on = false; };
   }, []);
 
@@ -47,7 +48,7 @@ export default function Diet() {
         <View style={{ marginHorizontal: 20, marginTop: 24, padding: 20, borderRadius: 20, backgroundColor: D.warnBg, gap: 10 }}>
           <Text style={X.h3}>가르시니아는 다른 다이어트 보조제와 같이 먹지 않아요</Text>
           <Text style={[X.small, { color: D.ink }]}>여기 있는 가르시니아 제품 {garcinia.length}개 중 {hiddenCount}개는 제품 이름에 가르시니아가 안 적혀 있어요. 모르고 겹쳐 먹기 쉬워요.</Text>
-          <Sources list={[GARCINIA_SOURCE]} />
+          <Sources list={RULES[0].sources.slice(0, 1)} />
         </View>
 
         <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 28, paddingBottom: 8 }}>

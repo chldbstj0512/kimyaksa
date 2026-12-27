@@ -3,8 +3,9 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { cautionsOf } from '@/lib/cautions';
 import { D, F, PILL, X } from '@/lib/design';
-import { cautionsOf, type Item, type Row } from '@/lib/nutrition';
+import type { Item, Row } from '@/lib/nutrition';
 import { imageUrl } from '@/lib/supabase';
 import { track } from '@/lib/track';
 
@@ -106,7 +107,7 @@ export function CautionFoot({ all }: { all: Pick<Row, 'ingredient'>[][] }) {
   if (!sources.length) return null;
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
-      <Text style={X.small}>간 질환이 있거나 드시는 약이 있다면 먼저 의사나 약사와 상의해 주세요.</Text>
+      <Text style={X.small}>질환이 있거나 드시는 약이 있다면 먼저 의사나 약사와 상의해 주세요.</Text>
       <Pressable onPress={() => { if (!open) track('source_open'); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <Text style={[X.small, { color: D.ink, fontWeight: '600' }]}>근거 자료 보기</Text><Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={D.ink} />
       </Pressable>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { GROUPS, RULES } from '@/data/cautions';
 import { ING_INFO } from '@/data/ingredientInfo';
 import { supabase } from './supabase';
 
@@ -95,43 +96,16 @@ export function compare(all: (Row[] | null)[]): Shared[] {
     .sort((a, b) => load(b) - load(a));
 }
 
-/**
- * 식약처 섭취 시 주의사항 (2026-12-27 확인). 2026.6 고시 원문의 최종 문구는 아직 직접 대조하지 못했다.
- */
-export const GARCINIA = 'HCA(가르시니아)';
-export const GREEN_TEA = ['카테킨', 'EGCG', '녹차추출물'];
-const FAT = new Set([GARCINIA, ...GREEN_TEA, '후코잔틴', 'DamulinA']);
-export type Caution = { name: string; risk: string; list: { ok: boolean; what: string }[]; sources: string[] };
-const SRC = {
-  review: '식품의약품안전처, 2024년 건강기능식품 기능성 원료 재평가 결과 (2025.1.7)',
-  recall: '식품의약품안전처, 가르시니아캄보지아 추출물 이상사례 제품 회수 발표 (2025.9)',
-  notice: '식품의약품안전처, 「건강기능식품의 기준 및 규격」 개정안 행정예고 (2026.10.23)',
-};
-export const GARCINIA_SOURCE = SRC.review;
-/** 한 제품에 든 성분별로 '뭐랑 같이 먹으면 안 되는지' */
-export function cautionsOf(rows: Pick<Row, 'ingredient'>[]): Caution[] {
-  const has = (names: string[]) => rows.some((r) => names.includes(r.ingredient));
-  const diet = { ok: false, what: '다른 다이어트 보조제' };
-  const normal = { ok: true, what: '비타민 같은 일반 영양제' };
-  const out: Caution[] = [];
-  if (has([GARCINIA])) out.push({ name: '가르시니아', risk: '드물게 간에 해를 끼칠 수 있어요', list: [diet, { ok: false, what: '술' }, normal], sources: [SRC.review, SRC.recall] });
-  if (has(GREEN_TEA)) out.push({ name: '카테킨(녹차추출물)', risk: '드물게 간에 해를 끼칠 수 있다는 주의가 예고됐어요', list: [diet, normal], sources: [SRC.notice] });
-  return out;
+/** 한 제품에 든 다이어트(체지방 감소) 원료의 쉬운 이름 */
+export function dietNames(rows: Pick<Row, 'ingredient'>[]) {
+  const mine = rows.map((r) => r.ingredient).filter((x) => GROUPS.diet.ingredients.includes(x));
+  return [...new Set(mine.map((x) => RULES.find((r) => r.match.includes(x))?.name.replace(/\(.*/, '') ?? x))];
 }
-/** 가르시니아나 카테킨이 든 제품을 다른 체지방 감소 제품과 같이 고른 경우 */
-export const fatCount = (all: Row[][]) => all.filter((rows) => rows.some((r) => FAT.has(r.ingredient))).length;
-export const isFatMix = (all: Row[][]) => fatCount(all) > 1 && all.some((rows) => cautionsOf(rows).length > 0);
-/** 한 제품에 든 체지방 감소 원료의 쉬운 이름 */
-export function fatNames(rows: Pick<Row, 'ingredient'>[]) {
-  const out = new Set<string>();
-  rows.forEach(({ ingredient: x }) => { if (x === GARCINIA) out.add('가르시니아'); else if (GREEN_TEA.includes(x)) out.add('카테킨'); else if (FAT.has(x)) out.add(x === 'DamulinA' ? '돌외잎' : x); });
-  return [...out];
-}
-/** 제품 id → 든 체지방 감소 원료 */
-export async function loadFatProducts() {
-  const { data, error } = await supabase.from('product_ingredients').select('product_id,ingredient').in('ingredient', [...FAT]);
+/** 제품 id → 든 다이어트 원료 */
+export async function loadDietProducts() {
+  const { data, error } = await supabase.from('product_ingredients').select('product_id,ingredient').in('ingredient', GROUPS.diet.ingredients);
   if (error) throw error;
   const m = new Map<number, { ingredient: string }[]>();
   data.forEach((r) => m.set(r.product_id, [...(m.get(r.product_id) ?? []), r]));
-  return new Map([...m].map(([id, rows]) => [id, fatNames(rows)]));
+  return new Map([...m].map(([id, rows]) => [id, dietNames(rows)]));
 }

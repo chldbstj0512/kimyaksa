@@ -2,8 +2,9 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Button, CautionFoot, Failed, go, Header, IngredientCautions, Loading, Note, Sources, Thumb, TwoPills } from '@/components/dual';
+import { cautionsOf, findConflict } from '@/lib/cautions';
 import { D, PILL, X } from '@/lib/design';
-import { amt, cautionsOf, compare, fatCount, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
+import { amt, compare, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 /** 받침에 맞춰 '이/가' */
@@ -48,7 +49,7 @@ export default function Combo() {
       if (!on) return;
       setRes({ ids: idsParam, all });
       const c = compare(all);
-      track('view_combo', { ids: list, shared: c.filter((x) => x.shared).length, over: c.filter((x) => x.over).length, fat_mix: isFatMix(all) });
+      track('view_combo', { ids: list, shared: c.filter((x) => x.shared).length, over: c.filter((x) => x.over).length, conflict: !!findConflict(all) });
     }).catch(() => on && setBad(true));
     return () => { on = false; };
   }, [idsParam]);
@@ -62,12 +63,12 @@ export default function Combo() {
   const solo = found.filter((x) => !x.shared);
   const empty = ps.filter((_, i) => !res.all[i]?.length);
   const known = res.all.filter((r) => r.length).length;
-  const fatMix = isFatMix(res.all);
-  const title = fatMix ? (ps.length === 2 ? '이 두 제품은 같이 먹지 않는 게 좋아요' : `다이어트 제품 ${fatCount(res.all)}개는 같이 먹지 않는 게 좋아요`)
+  const conflict = findConflict(res.all);
+  const title = conflict ? (ps.length === 2 ? '이 두 제품은 같이 먹지 않는 게 좋아요' : `이 중 ${conflict.products.length}개는 같이 먹지 않는 게 좋아요`)
     : over.length ? `${over[0].ingredient}${iga(over[0].ingredient)} 하루 상한을 넘어요`
     : shared.length ? `겹치는 성분이 ${shared.length}가지 있어요`
     : known < 2 ? '아직 비교할 수 없어요' : '겹치는 성분을 찾지 못했어요';
-  const desc = fatMix ? `${fatCount(res.all) === 2 ? '둘 다' : '모두'} 다이어트 성분이 들어 있어요. 아래에서 성분별로 확인해 보세요.`
+  const desc = conflict ? `${conflict.reason} 아래에서 성분별로 확인해 보세요.`
     : over.length ? '표시된 하루 섭취량대로 모두 드셨을 때 기준이에요. 계속 드시기 전에 의사나 약사와 상의해 보세요.'
     : shared.length ? '겹친다고 모두 문제가 되는 건 아니에요. 합치면 얼마나 되는지 확인해 보세요.'
     : known < 2 ? '성분 정보가 없는 제품이 있어요.' : '등록된 성분끼리 비교한 결과예요.';
@@ -91,8 +92,8 @@ export default function Combo() {
     <View style={{ flex: 1 }}>
       <Header title="같이 먹으면" />
       <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
-        <View style={{ marginHorizontal: 20, padding: 24, borderRadius: 28, backgroundColor: fatMix || over.length ? D.warnBg : D.bg, gap: 10 }}>
-          <TwoPills size={44} apart={!shared.length && !fatMix} />
+        <View style={{ marginHorizontal: 20, padding: 24, borderRadius: 28, backgroundColor: conflict || over.length ? D.warnBg : D.bg, gap: 10 }}>
+          <TwoPills size={44} apart={!shared.length && !conflict} />
           <Text style={[X.h1, { marginTop: 8 }]}>{title}</Text>
           <Text style={[X.body, { color: D.sub }]}>{desc}</Text>
         </View>
@@ -137,6 +138,7 @@ export default function Combo() {
             <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: PILL[1].bg, gap: 4 }}><Text style={X.h3}>의견 고마워요</Text><Text style={X.small}>약사 확인은 아직 준비 중인 기능이에요. 원하는 분이 많은지 먼저 살펴보고 있어요. 지금 궁금한 점은 가까운 약국에 물어봐 주세요.</Text></View>
           ) : <Button label="약사에게도 확인받고 싶어요" onPress={() => { track('pharmacist_want', { ids, over: over.length, shared: shared.length }); setAsked(true); }} />}
           <Button tone="line" label={copied ? '링크를 복사했어요' : '결과 공유하기'} onPress={share} />
+          <Pressable onPress={() => { track('combo_restart'); go('/'); }} accessibilityRole="button" style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={[X.small, { color: D.ink, fontWeight: '600' }]}>다른 영양제 확인하기</Text></Pressable>
         </View>
         {found.some((x) => x.upper != null) && <View style={{ paddingHorizontal: 20, paddingBottom: 16 }}><Sources list={['보건복지부, 2025 한국인 영양소 섭취기준 (성인 상한섭취량)']} /></View>}
         <Note>참고용 정보이고 진단이나 처방이 아니에요. 드시는 약이 있거나 질환, 임신·수유 중이라면 의사나 약사에게 먼저 확인해 주세요. 식사로 먹는 양은 포함하지 않았어요.</Note>

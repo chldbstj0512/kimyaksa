@@ -80,27 +80,37 @@ export function Sources({ list }: { list: string[] }) {
   );
 }
 
-/** 같이 먹지 않을 것(✕)과 상관없는 것(○)을 한눈에. 근거는 접어 둔다 */
-export function Cautions({ all }: { all: Pick<Row, 'ingredient'>[][] }) {
-  const [open, setOpen] = useState(false);
-  const c = cautionsOf(all);
-  if (!c) return null;
-  return (
-    <View style={{ paddingHorizontal: 20, paddingTop: 40 }}>
-      <Text style={[X.h2, { paddingBottom: 10 }]}>{c.title}</Text>
-      {c.list.map((r) => (
-        <View key={r.what} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 }}>
-          <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: r.ok ? PILL[3].bg : D.warnBg }}>
-            <Ionicons name={r.ok ? 'ellipse-outline' : 'close'} size={r.ok ? 20 : 24} color={r.ok ? PILL[3].fg : D.warn} accessibilityLabel={r.ok ? '상관없음' : '같이 먹지 않기'} />
+/** 성분 이름 → 위험 한 줄 → 같이 먹지 않을 것(✕)과 상관없는 것(○) */
+export function IngredientCautions({ rows }: { rows: Pick<Row, 'ingredient'>[] }) {
+  return cautionsOf(rows).map((c) => (
+    <View key={c.name} style={{ gap: 10 }}>
+      <View><Text style={X.h3}>{c.name}</Text><Text style={X.small}>{c.risk}</Text></View>
+      <View style={{ gap: 8 }}>
+        {c.list.map((r) => (
+          <View key={r.what} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: r.ok ? PILL[3].bg : D.warnBg }}>
+              <Ionicons name={r.ok ? 'ellipse-outline' : 'close'} size={r.ok ? 13 : 17} color={r.ok ? PILL[3].fg : D.warn} />
+            </View>
+            <Text style={[X.body, { flex: 1 }]}>{r.what}<Text style={{ color: D.muted, fontSize: 14 }}>{r.ok ? '  이 주의와 상관없어요' : '  같이 먹지 않기'}</Text></Text>
           </View>
-          <View style={{ flex: 1 }}><Text style={X.h3}>{r.what}</Text><Text style={X.small}>{r.how}</Text></View>
-        </View>
-      ))}
-      <Text style={[X.small, { paddingTop: 10 }]}>{c.why}</Text>
+        ))}
+      </View>
+    </View>
+  ));
+}
+
+/** 상담 안내와 접어 둔 근거 자료 */
+export function CautionFoot({ all }: { all: Pick<Row, 'ingredient'>[][] }) {
+  const [open, setOpen] = useState(false);
+  const sources = [...new Set(all.flatMap((rows) => cautionsOf(rows).flatMap((c) => c.sources)))];
+  if (!sources.length) return null;
+  return (
+    <View style={{ paddingHorizontal: 20, paddingTop: 16 }}>
+      <Text style={X.small}>간 질환이 있거나 드시는 약이 있다면 먼저 의사나 약사와 상의해 주세요.</Text>
       <Pressable onPress={() => { if (!open) track('source_open'); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
         <Text style={[X.small, { color: D.ink, fontWeight: '600' }]}>근거 자료 보기</Text><Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={D.ink} />
       </Pressable>
-      {open && <Sources list={c.sources} />}
+      {open && <Sources list={sources} />}
     </View>
   );
 }

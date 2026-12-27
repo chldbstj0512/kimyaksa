@@ -1,9 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
-import { Button, Cautions, Failed, go, Header, Loading, Note, Sources, Thumb, TwoPills } from '@/components/dual';
+import { Button, CautionFoot, Failed, go, Header, IngredientCautions, Loading, Note, Sources, Thumb, TwoPills } from '@/components/dual';
 import { D, PILL, X } from '@/lib/design';
-import { amt, compare, fatCount, fatNames, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
+import { amt, cautionsOf, compare, fatCount, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 /** 받침에 맞춰 '이/가' */
@@ -67,7 +67,7 @@ export default function Combo() {
     : over.length ? `${over[0].ingredient}${iga(over[0].ingredient)} 하루 상한을 넘어요`
     : shared.length ? `겹치는 성분이 ${shared.length}가지 있어요`
     : known < 2 ? '아직 비교할 수 없어요' : '겹치는 성분을 찾지 못했어요';
-  const desc = fatMix ? `${fatCount(res.all) === 2 ? '둘 다' : '모두'} 다이어트 성분이 들어 있어요. 식약처는 가르시니아를 다른 다이어트(체지방 감소) 제품과 함께 먹지 말라고 안내해요.`
+  const desc = fatMix ? `${fatCount(res.all) === 2 ? '둘 다' : '모두'} 다이어트 성분이 들어 있어요. 아래에서 성분별로 확인해 보세요.`
     : over.length ? '표시된 하루 섭취량대로 모두 드셨을 때 기준이에요. 계속 드시기 전에 의사나 약사와 상의해 보세요.'
     : shared.length ? '겹친다고 모두 문제가 되는 건 아니에요. 합치면 얼마나 되는지 확인해 보세요.'
     : known < 2 ? '성분 정보가 없는 제품이 있어요.' : '등록된 성분끼리 비교한 결과예요.';
@@ -98,18 +98,26 @@ export default function Combo() {
         </View>
 
         <View style={{ paddingHorizontal: 20, paddingTop: 24, gap: 10 }}>
-          {ps.map((p, i) => (
-            <Pressable key={p.id} onPress={() => { track('combo_product_open', { product_id: p.id }); go(`/p/${p.id}`); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <Thumb p={p} size={52} tint={PILL[i % 4].bg} />
-              <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PILL[i % 4].fg }} />
-              <View style={{ flex: 1 }}><Text style={X.cap}>{p.brand}</Text><Text style={[X.small, { color: D.ink, fontWeight: '500' }]} numberOfLines={1}>{p.name}</Text>{fatNames(res.all[i] ?? []).length > 0 && <Text style={[X.cap, { color: D.warn }]}>{fatNames(res.all[i]).join(', ')} 들어 있음</Text>}</View>
-            </Pressable>
-          ))}
+          {ps.map((p, i) => {
+            const rows = res.all[i] ?? [];
+            const n = cautionsOf(rows).length;
+            return (
+              <View key={p.id} style={n ? { borderWidth: 1, borderColor: D.line, borderRadius: 24, padding: 18, gap: 18 } : null}>
+                <Pressable onPress={() => { track('combo_product_open', { product_id: p.id }); go(`/p/${p.id}`); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                  <Thumb p={p} size={52} tint={PILL[i % 4].bg} />
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PILL[i % 4].fg }} />
+                  <View style={{ flex: 1 }}><Text style={X.cap}>{p.brand}</Text><Text style={[X.body, { fontWeight: '600' }]} numberOfLines={2}>{p.name}</Text></View>
+                </Pressable>
+                {n > 0 && <IngredientCautions rows={rows} />}
+                {n > 0 && rows.length > 1 && <Text style={X.cap}>이 밖의 성분은 등록된 주의 정보가 없어요</Text>}
+              </View>
+            );
+          })}
           {empty.length > 0 && <Text style={[X.small, { color: D.warn }]}>{empty.map((p) => p.name).join(', ')}은 성분 정보가 없어 비교에서 빠졌어요.</Text>}
           {ids.length < 4 && <Pressable onPress={() => { track('combo_add_more', { n: ids.length }); go(`/find?with=${ids.join(',')}`); }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={X.h3}>+ 하나 더 넣기</Text></Pressable>}
         </View>
 
-        <Cautions all={res.all} />
+        <CautionFoot all={res.all} />
         {solo.length > 0 && (
           <View style={{ paddingHorizontal: 20, paddingTop: 28 }}>
             <Text style={X.h2}>한 제품만으로 상한을 넘는 성분</Text>

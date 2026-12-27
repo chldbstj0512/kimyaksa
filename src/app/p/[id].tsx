@@ -2,10 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button, Cautions, Failed, go, Header, Loading, Note, Thumb } from '@/components/dual';
+import { Button, CautionFoot, Failed, go, Header, IngredientCautions, Loading, Note, Thumb } from '@/components/dual';
 import type { Purpose } from '@/data/ingredientInfo';
 import { D, PILL, X } from '@/lib/design';
-import { amt, infoOf, isOver, loadRows, pctOf, upperOf, useItems, type Row } from '@/lib/nutrition';
+import { amt, cautionsOf, infoOf, isOver, loadRows, pctOf, upperOf, useItems, type Row } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 const A = PILL[0];
@@ -65,7 +65,7 @@ export default function ProductPage() {
               ))}</View>
             </View>
 
-            <Cautions all={[rows]} />
+            {cautionsOf(rows).length > 0 && <View style={{ paddingTop: 40 }}><View style={{ paddingHorizontal: 20, gap: 18 }}><Text style={X.h2}>뭐랑 같이 먹으면 안 될까요?</Text><IngredientCautions rows={rows} /></View><CautionFoot all={[rows]} /></View>}
             {purposes.length > 0 && (
               <View style={{ paddingTop: 44, gap: 16 }}>
                 <Text style={[X.h2, { paddingHorizontal: 20 }]}>어디에 관련된 성분일까요?</Text>

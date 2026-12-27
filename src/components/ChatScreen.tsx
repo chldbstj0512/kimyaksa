@@ -16,6 +16,7 @@ const QUESTIONS = [
   { key: 'for_whom', q: '2. 누가 드시나요?', options: ['본인', '가족 (부모님 등)'] },
 ];
 const SUGGEST = ['내 장바구니에 겹치는 성분 있어?', '눈 건강에 좋은 영양제 추천해줘', '비타민D는 하루에 얼마나 먹어야 해?', '멀티비타민이랑 오메가3 같이 먹어도 돼?'];
+const LIMIT_MSG = '오늘 질문 3번을 모두 쓰셨어요. 내일 다시 물어보실 수 있어요.';
 const API = Platform.OS === 'web' ? '/api/chat' : 'https://kimyaksa.vercel.app/api/chat';
 
 export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: boolean; bottomInset?: number }) {
@@ -27,11 +28,12 @@ export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: b
   const [text, setText] = useState('');
   const [thinking, setThinking] = useState(false);
   const [error, setError] = useState('');
+  const [remaining, setRemaining] = useState<number | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   const started = useRef(false);
 
   useEffect(() => {
-    if (ready && !session) ensureSession().catch(() => {});
+    if (ready && !session) ensureSession().catch(() => setError('연결하지 못했어요. 새로고침 후 다시 시도해 주세요.'));
   }, [ready, session]);
 
   // 진행 중인 대화가 있으면 이어서 연다
@@ -84,10 +86,20 @@ export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: b
       if (!session || !q.trim() || thinking) return;
       setError('');
       setText('');
+      const withPharmacist = status === 'waiting' || status === 'answered';
+      if (!withPharmacist && remaining === 0) {
+        setError(LIMIT_MSG);
+        return;
+      }
       const cid = await openConv();
-      if (!cid) return;
+      if (!cid) {
+        setText(q);
+        setError('대화를 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');
+        track('ai_error', { reason: 'conversation' });
+        return;
+      }
       await insert(cid, [{ sender: 'user', type: 'text', body: { text: q } }]);
-      if (status === 'waiting' || status === 'answered') return; // 약사 상담 중에는 약사가 답한다
+      if (withPharmacist) return; // 약사 상담 중에는 약사가 답한다
       setThinking(true);
       track('ai_ask', { conversation_id: cid });
       try {
@@ -96,19 +108,27 @@ export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: b
           .map((m) => ({ role: m.sender === 'user' ? 'user' : 'assistant', content: m.body.text as string }));
         const res = await fetch(API, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
           body: JSON.stringify({ messages: history, context: { cart: cart.items.map((x) => ({ id: x.product.id, name: x.product.name })) } }),
         });
         const out = await res.json();
+        if (typeof out.remaining === 'number') setRemaining(out.remaining);
+        if (res.status === 429) {
+          setError(out.error === 'busy' ? '오늘은 질문이 많아 잠시 쉬어가요. 내일 다시 찾아 주세요.' : LIMIT_MSG);
+          track('ai_limit', { reason: out.error });
+          return;
+        }
         if (!res.ok || !out.text) throw new Error(out.error ?? 'fail');
         await insert(cid, [{ sender: 'agent', type: 'text', body: { text: out.text, products: out.products ?? [] } }]);
-      } catch {
+        track('ai_answer', { conversation_id: cid, remaining: out.remaining });
+      } catch (e) {
+        track('ai_error', { reason: String((e as Error)?.message ?? e).slice(0, 80) });
         setError('답변을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.');
       } finally {
         setThinking(false);
       }
     },
-    [session, thinking, openConv, status, msgs, cart.items],
+    [session, thinking, openConv, status, msgs, cart.items, remaining],
   );
 
   // 장바구니의 '겹치는 영양제 제외하기'로 들어오면 바로 물어본다
@@ -146,7 +166,7 @@ export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: b
           <View style={{ flex: 1, justifyContent: 'center', gap: 16, paddingVertical: 24 }}>
             <View style={[s.avatar, { width: 48, height: 48, borderRadius: 24 }]}><Text style={[s.avatarText, { fontSize: 20 }]}>김</Text></View>
             <Text style={{ fontSize: 24, fontWeight: '800', color: C.ink, lineHeight: 33 }}>영양제, 무엇이든{'\n'}물어보세요</Text>
-            <Text style={T.small}>식약처 신고 성분 DB를 보고 답해요. 약을 드시거나 질환이 있다면 의사·약사와 꼭 상의하세요.</Text>
+            <Text style={T.small}>식약처 신고 성분 DB를 보고 답해요. 약을 드시거나 질환이 있다면 의사·약사와 꼭 상의하세요. 하루 3번까지 물어볼 수 있어요.</Text>
             <View style={{ gap: 8, marginTop: 8 }}>
               {SUGGEST.map((q) => (
                 <Pressable key={q} onPress={() => ask(q)} style={s.suggest} accessibilityRole="button">
@@ -231,6 +251,7 @@ export function ChatScreen({ fromCart = false, bottomInset = 0 }: { fromCart?: b
         )}
       </ScrollView>
       <View style={[s.inputWrap, { paddingBottom: 12 + bottomInset }]}>
+        {remaining !== null && <Text style={[T.caption, { textAlign: 'center' }]}>오늘 남은 질문 {remaining}번</Text>}
         <View style={s.inputBar}>
           <TextInput
             value={text}

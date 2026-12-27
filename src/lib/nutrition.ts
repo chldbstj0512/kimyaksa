@@ -94,3 +94,21 @@ export function compare(all: (Row[] | null)[]): Shared[] {
     .filter((s) => s.shared || s.over)
     .sort((a, b) => load(b) - load(a));
 }
+
+/**
+ * 식약처 섭취 시 주의사항 (2026-12-27 확인).
+ * 가르시니아: 재평가 결과로 다른 체지방 감소 원료와 함께 섭취하지 않도록 하고, 간 관련 문구를 추가했다.
+ * 녹차추출물: '드물게 간에 해를 끼칠 수 있음' 추가 개정안이 나온 상태(아직 시행 전).
+ */
+const GARCINIA = 'HCA(가르시니아)';
+const GREEN_TEA = ['카테킨', 'EGCG', '녹차추출물'];
+const FAT = new Set([GARCINIA, ...GREEN_TEA, '후코잔틴', 'DamulinA']);
+export function cautionsOf(rows: Row[]): string[] {
+  const has = (n: string) => rows.some((r) => r.ingredient === n);
+  const out: string[] = [];
+  if (has(GARCINIA)) out.push('가르시니아는 드물게 간에 해를 끼칠 수 있어요. 드시는 동안 술을 피하고, 다른 체지방 감소 제품과 함께 드시지 마세요.');
+  if (GREEN_TEA.some(has)) out.push('녹차추출물(카테킨)은 많이 먹으면 간에 부담이 될 수 있어요. 간 질환이 있거나 약을 드신다면 먼저 상담해 주세요.');
+  return out;
+}
+/** 가르시니아 제품을 다른 체지방 감소 제품과 같이 고른 경우 */
+export const isFatMix = (all: Row[][]) => all.filter((rows) => rows.some((r) => FAT.has(r.ingredient))).length > 1 && all.some((rows) => rows.some((r) => r.ingredient === GARCINIA));

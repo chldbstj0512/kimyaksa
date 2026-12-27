@@ -1,9 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
-import { Button, Failed, go, Header, Loading, Note, Thumb, TwoPills } from '@/components/dual';
+import { Button, Cautions, Failed, go, Header, Loading, Note, Thumb, TwoPills } from '@/components/dual';
 import { D, PILL, X } from '@/lib/design';
-import { amt, compare, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
+import { amt, cautionsOf, compare, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 /** 받침에 맞춰 '이/가' */
@@ -48,7 +48,7 @@ export default function Combo() {
       if (!on) return;
       setRes({ ids: idsParam, all });
       const c = compare(all);
-      track('view_combo', { ids: list, shared: c.filter((x) => x.shared).length, over: c.filter((x) => x.over).length });
+      track('view_combo', { ids: list, shared: c.filter((x) => x.shared).length, over: c.filter((x) => x.over).length, fat_mix: isFatMix(all) });
     }).catch(() => on && setBad(true));
     return () => { on = false; };
   }, [idsParam]);
@@ -62,10 +62,13 @@ export default function Combo() {
   const solo = found.filter((x) => !x.shared);
   const empty = ps.filter((_, i) => !res.all[i]?.length);
   const known = res.all.filter((r) => r.length).length;
-  const title = over.length ? `${over[0].ingredient}${iga(over[0].ingredient)} 하루 상한을 넘어요`
+  const fatMix = isFatMix(res.all);
+  const title = fatMix ? '체지방 감소 제품끼리는 같이 먹지 않는 게 좋아요'
+    : over.length ? `${over[0].ingredient}${iga(over[0].ingredient)} 하루 상한을 넘어요`
     : shared.length ? `겹치는 성분이 ${shared.length}가지 있어요`
     : known < 2 ? '아직 비교할 수 없어요' : '겹치는 성분을 찾지 못했어요';
-  const desc = over.length ? '표시된 하루 섭취량대로 모두 드셨을 때 기준이에요. 계속 드시기 전에 의사나 약사와 상의해 보세요.'
+  const desc = fatMix ? '식약처는 가르시니아를 다른 체지방 감소 제품과 함께 먹지 않도록 안내해요. 계속 드시기 전에 의사나 약사와 상의해 보세요.'
+    : over.length ? '표시된 하루 섭취량대로 모두 드셨을 때 기준이에요. 계속 드시기 전에 의사나 약사와 상의해 보세요.'
     : shared.length ? '겹친다고 모두 문제가 되는 건 아니에요. 합치면 얼마나 되는지 확인해 보세요.'
     : known < 2 ? '성분 정보가 없는 제품이 있어요.' : '등록된 성분끼리 비교한 결과예요.';
   const list = more ? shared : shared.slice(0, 5);
@@ -88,8 +91,8 @@ export default function Combo() {
     <View style={{ flex: 1 }}>
       <Header title="같이 먹으면" />
       <ScrollView contentContainerStyle={{ paddingBottom: 48 }}>
-        <View style={{ marginHorizontal: 20, padding: 24, borderRadius: 28, backgroundColor: over.length ? D.warnBg : D.bg, gap: 10 }}>
-          <TwoPills size={44} apart={!shared.length} />
+        <View style={{ marginHorizontal: 20, padding: 24, borderRadius: 28, backgroundColor: fatMix || over.length ? D.warnBg : D.bg, gap: 10 }}>
+          <TwoPills size={44} apart={!shared.length && !fatMix} />
           <Text style={[X.h1, { marginTop: 8 }]}>{title}</Text>
           <Text style={[X.body, { color: D.sub }]}>{desc}</Text>
         </View>
@@ -106,6 +109,7 @@ export default function Combo() {
           {ids.length < 4 && <Pressable onPress={() => { track('combo_add_more', { n: ids.length }); go(`/find?with=${ids.join(',')}`); }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={X.h3}>+ 하나 더 넣기</Text></Pressable>}
         </View>
 
+        <Cautions list={cautionsOf(res.all.flat())} />
         {solo.length > 0 && (
           <View style={{ paddingHorizontal: 20, paddingTop: 28 }}>
             <Text style={X.h2}>한 제품만으로 상한을 넘는 성분</Text>

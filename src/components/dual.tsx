@@ -69,6 +69,17 @@ export const Loading = () => <View style={s.center}><ActivityIndicator color={D.
 export const Failed = () => <View style={s.center}><Text style={[X.body, { textAlign: 'center' }]}>성분표를 불러오지 못했어요.{'\n'}새로고침해 주세요.</Text></View>;
 export const Note = ({ children }: { children: ReactNode }) => <Text style={[X.cap, { paddingHorizontal: 20 }]}>{children}</Text>;
 
+export function Cautions({ list }: { list: string[] }) {
+  if (!list.length) return null;
+  return (
+    <View style={{ marginHorizontal: 20, marginTop: 28, padding: 20, borderRadius: 20, backgroundColor: D.warnBg, gap: 8 }}>
+      <Text style={X.h3}>먹기 전에 알아두세요</Text>
+      {list.map((t) => <Text key={t} style={[X.small, { color: D.ink }]}>{t}</Text>)}
+      <Text style={X.cap}>식품의약품안전처 자료를 쉬운 말로 옮겼어요.</Text>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   header: { height: 52, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, backgroundColor: D.white },
   icon: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

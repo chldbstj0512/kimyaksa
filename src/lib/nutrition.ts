@@ -54,11 +54,11 @@ export async function loadRows(id: number): Promise<Row[]> {
   return ((data as Row[]) ?? []).filter((r) => r.amount > 0);
 }
 
-const norm = (s: string) => s.toLowerCase().replace(/[\s·&()\-_/]/g, '');
+// 자모로 풀어 비교하면 '멀티비타미'까지만 쳐도 '멀티비타민'이 찾아진다
+const norm = (s: string) => s.toLowerCase().replace(/[\s·&()\-_/]/g, '').normalize('NFD');
 /** 한글을 치는 도중의 낱자(멀티ㅂ)는 빼고 찾는다 */
 export const cleanQuery = (q: string) => q.replace(/[ㄱ-ㅎㅏ-ㅣ]+/g, '').trim();
-export function searchItems(items: Item[], raw: string) {
-  const q = cleanQuery(raw);
+function match(items: Item[], q: string) {
   const words = q.split(/\s+/).map(norm).filter(Boolean);
   if (!words.length) return [];
   const all = norm(q);
@@ -67,6 +67,14 @@ export function searchItems(items: Item[], raw: string) {
     .filter(({ hay }) => hay.includes(all) || words.every((w) => hay.includes(w)))
     .sort((a, b) => Number(b.p.hasData) - Number(a.p.hasData))
     .map(({ p }) => p);
+}
+export function searchItems(items: Item[], raw: string) {
+  const q = cleanQuery(raw);
+  const found = match(items, q);
+  if (found.length) return found;
+  // '비타미'를 치는 도중의 '비탐'처럼 다음 글자의 첫소리가 받침에 붙은 순간
+  const open = q.normalize('NFD').replace(/[\u11a8-\u11ff]$/, '').normalize('NFC');
+  return open !== q ? match(items, open) : found;
 }
 
 export type Shared = { ingredient: string; unit: string; parts: { idx: number; amount: number }[]; total: number; row: Row; upper: number | null; shared: boolean; over: boolean; pct: number | null };

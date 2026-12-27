@@ -71,7 +71,7 @@ export default function Combo() {
   const list = more ? shared : shared.slice(0, 5);
 
   const share = async () => {
-    const origin = Platform.OS === 'web' ? window.location.origin : 'https://kimyaksa.vercel.app';
+    const origin = Platform.OS === 'web' ? window.location.origin : 'https://mydoal.vercel.app';
     const url = `${origin}/combo?ids=${ids.join(',')}&utm_source=share`;
     const text = `${ps.map((p) => p.name).join(' + ')}, 같이 먹으면?`;
     track('share_click', { ids });

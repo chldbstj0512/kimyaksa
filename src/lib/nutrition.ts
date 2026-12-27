@@ -96,19 +96,37 @@ export function compare(all: (Row[] | null)[]): Shared[] {
 }
 
 /**
- * 식약처 섭취 시 주의사항 (2026-12-27 확인).
- * 가르시니아: 재평가 결과로 다른 체지방 감소 원료와 함께 섭취하지 않도록 하고, 간 관련 문구를 추가했다.
- * 녹차추출물: '드물게 간에 해를 끼칠 수 있음' 추가 개정안이 나온 상태(아직 시행 전).
+ * 식약처 섭취 시 주의사항 (2026-12-27 확인). 2026.6 고시 원문의 최종 문구는 아직 직접 대조하지 못했다.
  */
-const GARCINIA = 'HCA(가르시니아)';
-const GREEN_TEA = ['카테킨', 'EGCG', '녹차추출물'];
+export const GARCINIA = 'HCA(가르시니아)';
+export const GREEN_TEA = ['카테킨', 'EGCG', '녹차추출물'];
 const FAT = new Set([GARCINIA, ...GREEN_TEA, '후코잔틴', 'DamulinA']);
-export function cautionsOf(rows: Row[]): string[] {
+export type Caution = { text: string; sources: string[] };
+const SRC = {
+  review: '식품의약품안전처, 2024년 건강기능식품 기능성 원료 재평가 결과 (2025.1.7)',
+  recall: '식품의약품안전처, 가르시니아캄보지아 추출물 이상사례 제품 회수 발표 (2025.9)',
+  notice: '식품의약품안전처, 「건강기능식품의 기준 및 규격」 개정안 행정예고 (2026.10.23)',
+};
+export function cautionsOf(rows: Pick<Row, 'ingredient'>[]): Caution[] {
   const has = (n: string) => rows.some((r) => r.ingredient === n);
-  const out: string[] = [];
-  if (has(GARCINIA)) out.push('가르시니아는 드물게 간에 해를 끼칠 수 있어요. 드시는 동안 술을 피하고, 다른 체지방 감소 제품과 함께 드시지 마세요.');
-  if (GREEN_TEA.some(has)) out.push('녹차추출물(카테킨)은 많이 먹으면 간에 부담이 될 수 있어요. 간 질환이 있거나 약을 드신다면 먼저 상담해 주세요.');
+  const out: Caution[] = [];
+  if (has(GARCINIA)) out.push({ text: '가르시니아는 드물게 간에 해를 끼칠 수 있어요. 드시는 동안 술을 피하고, 다른 체지방 감소 제품과 함께 드시지 마세요.', sources: [SRC.review, SRC.recall] });
+  if (GREEN_TEA.some(has)) out.push({ text: '녹차추출물(카테킨)에도 드물게 간에 해를 끼칠 수 있다는 주의와, 다른 체지방 감소 제품과 함께 먹지 말라는 내용이 추가될 예정이에요. 간 질환이 있거나 약을 드신다면 먼저 상담해 주세요.', sources: [SRC.notice] });
   return out;
 }
 /** 가르시니아 제품을 다른 체지방 감소 제품과 같이 고른 경우 */
 export const isFatMix = (all: Row[][]) => all.filter((rows) => rows.some((r) => FAT.has(r.ingredient))).length > 1 && all.some((rows) => rows.some((r) => r.ingredient === GARCINIA));
+/** 한 제품에 든 체지방 감소 원료의 쉬운 이름 */
+export function fatNames(rows: Pick<Row, 'ingredient'>[]) {
+  const out = new Set<string>();
+  rows.forEach(({ ingredient: x }) => { if (x === GARCINIA) out.add('가르시니아'); else if (GREEN_TEA.includes(x)) out.add('카테킨'); else if (FAT.has(x)) out.add(x === 'DamulinA' ? '돌외잎' : x); });
+  return [...out];
+}
+/** 제품 id → 든 체지방 감소 원료 */
+export async function loadFatProducts() {
+  const { data, error } = await supabase.from('product_ingredients').select('product_id,ingredient').in('ingredient', [...FAT]);
+  if (error) throw error;
+  const m = new Map<number, { ingredient: string }[]>();
+  data.forEach((r) => m.set(r.product_id, [...(m.get(r.product_id) ?? []), r]));
+  return new Map([...m].map(([id, rows]) => [id, fatNames(rows)]));
+}

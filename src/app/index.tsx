@@ -40,6 +40,11 @@ export default function Home() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 14 }}><Text style={X.h3}>영양제 두 개 고르기</Text><Ionicons name="arrow-forward" size={18} color={D.ink} /></View>
       </Pressable>
 
+      <Pressable onPress={() => { track('diet_open', { from: 'home' }); go('/diet'); }} accessibilityRole="button" style={({ pressed }) => [s.combo, { marginTop: 12, backgroundColor: PILL[0].bg }, pressed && { opacity: 0.9 }]}>
+        <Text style={X.h1}>다이어트 보조제,{'\n'}같이 먹어도 되는 조합일까?</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 14 }}><Text style={X.h3}>내가 먹는 보조제 고르기</Text><Ionicons name="arrow-forward" size={18} color={D.ink} /></View>
+      </Pressable>
+
       <View style={{ paddingTop: 44 }}>
         <Text style={[X.h2, { paddingHorizontal: 20, paddingBottom: 8 }]}>브랜드별로 보기</Text>
         {failed ? <Failed /> : !items ? <Loading /> : brands.map(([b, ps]) => (

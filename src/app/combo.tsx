@@ -1,9 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
-import { Button, Cautions, Failed, go, Header, Loading, Note, Thumb, TwoPills } from '@/components/dual';
+import { Button, Cautions, Failed, go, Header, Loading, Note, Sources, Thumb, TwoPills } from '@/components/dual';
 import { D, PILL, X } from '@/lib/design';
-import { amt, cautionsOf, compare, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
+import { amt, cautionsOf, compare, fatNames, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 /** 받침에 맞춰 '이/가' */
@@ -102,7 +102,7 @@ export default function Combo() {
             <Pressable key={p.id} onPress={() => { track('combo_product_open', { product_id: p.id }); go(`/p/${p.id}`); }} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <Thumb p={p} size={52} tint={PILL[i % 4].bg} />
               <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: PILL[i % 4].fg }} />
-              <View style={{ flex: 1 }}><Text style={X.cap}>{p.brand}</Text><Text style={[X.small, { color: D.ink, fontWeight: '500' }]} numberOfLines={1}>{p.name}</Text></View>
+              <View style={{ flex: 1 }}><Text style={X.cap}>{p.brand}</Text><Text style={[X.small, { color: D.ink, fontWeight: '500' }]} numberOfLines={1}>{p.name}</Text>{fatNames(res.all[i] ?? []).length > 0 && <Text style={[X.cap, { color: D.warn }]}>{fatNames(res.all[i]).join(', ')} 들어 있음</Text>}</View>
             </Pressable>
           ))}
           {empty.length > 0 && <Text style={[X.small, { color: D.warn }]}>{empty.map((p) => p.name).join(', ')}은 성분 정보가 없어 비교에서 빠졌어요.</Text>}
@@ -130,7 +130,8 @@ export default function Combo() {
           ) : <Button label="약사에게도 확인받고 싶어요" onPress={() => { track('pharmacist_want', { ids, over: over.length, shared: shared.length }); setAsked(true); }} />}
           <Button tone="line" label={copied ? '링크를 복사했어요' : '결과 공유하기'} onPress={share} />
         </View>
-        <Note>참고용 정보이고 진단이나 처방이 아니에요. 상한은 2025 한국인 영양소 섭취기준의 성인 값이에요. 드시는 약이 있거나 질환, 임신·수유 중이라면 의사나 약사에게 먼저 확인해 주세요. 식사로 먹는 양은 포함하지 않았어요.</Note>
+        {found.some((x) => x.upper != null) && <View style={{ paddingHorizontal: 20, paddingBottom: 16 }}><Sources list={['보건복지부, 2025 한국인 영양소 섭취기준 (성인 상한섭취량)']} /></View>}
+        <Note>참고용 정보이고 진단이나 처방이 아니에요. 드시는 약이 있거나 질환, 임신·수유 중이라면 의사나 약사에게 먼저 확인해 주세요. 식사로 먹는 양은 포함하지 않았어요.</Note>
       </ScrollView>
     </View>
   );

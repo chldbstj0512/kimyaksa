@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { D, F, PILL, X } from '@/lib/design';
-import type { Item } from '@/lib/nutrition';
+import type { Caution, Item } from '@/lib/nutrition';
 import { imageUrl } from '@/lib/supabase';
 
 export const go = (path: string) => router.push(path as never);
@@ -51,13 +51,14 @@ export function Thumb({ p, size = 64, tint = D.bg }: { p: Item; size?: number; t
   );
 }
 
-export function ItemRow({ p, onPress, right }: { p: Item; onPress?: () => void; right?: ReactNode }) {
+export function ItemRow({ p, onPress, right, note, selected }: { p: Item; onPress?: () => void; right?: ReactNode; note?: string; selected?: boolean }) {
   return (
-    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" style={({ pressed }) => [s.row, pressed && { backgroundColor: D.bg }]}>
+    <Pressable onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityState={{ selected }} style={({ pressed }) => [s.row, pressed && { backgroundColor: D.bg }]}>
       <Thumb p={p} />
       <View style={{ flex: 1 }}>
         <Text style={X.cap}>{p.brand}</Text>
         <Text style={[X.body, { fontWeight: '500' }]} numberOfLines={2}>{p.name}</Text>
+        {!!note && <Text style={X.cap}>{note}</Text>}
         {!p.hasData && <Text style={X.cap}>성분 정보 준비 중</Text>}
       </View>
       {right}
@@ -69,13 +70,23 @@ export const Loading = () => <View style={s.center}><ActivityIndicator color={D.
 export const Failed = () => <View style={s.center}><Text style={[X.body, { textAlign: 'center' }]}>성분표를 불러오지 못했어요.{'\n'}새로고침해 주세요.</Text></View>;
 export const Note = ({ children }: { children: ReactNode }) => <Text style={[X.cap, { paddingHorizontal: 20 }]}>{children}</Text>;
 
-export function Cautions({ list }: { list: string[] }) {
+/** 보고서 각주처럼 기관·문서 이름·날짜로 적는 출처 */
+export function Sources({ list }: { list: string[] }) {
+  return (
+    <View style={{ borderLeftWidth: 2, borderColor: '#cfd3dc', paddingLeft: 12, gap: 4 }}>
+      <Text style={[X.cap, { color: D.sub, fontWeight: '600' }]}>근거 자료</Text>
+      {list.map((t) => <Text key={t} style={[X.cap, { color: D.sub }]}>{t}</Text>)}
+    </View>
+  );
+}
+
+export function Cautions({ list }: { list: Caution[] }) {
   if (!list.length) return null;
   return (
-    <View style={{ marginHorizontal: 20, marginTop: 28, padding: 20, borderRadius: 20, backgroundColor: D.warnBg, gap: 8 }}>
+    <View style={{ marginHorizontal: 20, marginTop: 28, padding: 20, borderRadius: 20, backgroundColor: D.warnBg, gap: 10 }}>
       <Text style={X.h3}>먹기 전에 알아두세요</Text>
-      {list.map((t) => <Text key={t} style={[X.small, { color: D.ink }]}>{t}</Text>)}
-      <Text style={X.cap}>식품의약품안전처 자료를 쉬운 말로 옮겼어요.</Text>
+      {list.map((c) => <Text key={c.text} style={[X.small, { color: D.ink }]}>{c.text}</Text>)}
+      <Sources list={[...new Set(list.flatMap((c) => c.sources))]} />
     </View>
   );
 }

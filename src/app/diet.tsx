@@ -45,7 +45,7 @@ export default function Diet() {
         </View>
 
         <View style={{ marginHorizontal: 20, marginTop: 24, padding: 20, borderRadius: 20, backgroundColor: D.warnBg, gap: 10 }}>
-          <Text style={X.h3}>가르시니아는 다른 체지방 감소 제품과 같이 먹지 않아요</Text>
+          <Text style={X.h3}>가르시니아는 다른 다이어트 보조제와 같이 먹지 않아요</Text>
           <Text style={[X.small, { color: D.ink }]}>여기 있는 가르시니아 제품 {garcinia.length}개 중 {hiddenCount}개는 제품 이름에 가르시니아가 안 적혀 있어요. 모르고 겹쳐 먹기 쉬워요.</Text>
           <Sources list={[GARCINIA_SOURCE]} />
         </View>

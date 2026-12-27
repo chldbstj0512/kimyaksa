@@ -80,38 +80,27 @@ export function Sources({ list }: { list: string[] }) {
   );
 }
 
-function FoldRow({ label, right, children, onOpen }: { label: string; right: ReactNode; children: ReactNode; onOpen?: () => void }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Pressable onPress={() => { if (!open) onOpen?.(); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ borderBottomWidth: 1, borderColor: D.line }}>
-      <View style={{ minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Text style={X.body}>{label}</Text>
-        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', columnGap: 12 }}>{right}</View>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={D.muted} />
-      </View>
-      {open && <View style={{ paddingBottom: 16 }}>{children}</View>}
-    </Pressable>
-  );
-}
-
-/** 항목은 왼쪽, 해당 원료는 오른쪽에 한 줄로. 점 색은 그 원료가 든 제품의 색 */
+/** 같이 먹지 않을 것(✕)과 상관없는 것(○)을 한눈에. 근거는 접어 둔다 */
 export function Cautions({ all }: { all: Pick<Row, 'ingredient'>[][] }) {
-  const { list, count, sources } = cautionsOf(all);
-  if (!list.length) return null;
+  const [open, setOpen] = useState(false);
+  const c = cautionsOf(all);
+  if (!c) return null;
   return (
-    <View style={{ paddingHorizontal: 20, paddingTop: 36 }}>
-      <Text style={[X.h2, { paddingBottom: 6 }]}>주의할 성분 {count}</Text>
-      {list.map((c) => (
-        <FoldRow key={c.label} label={c.label} onOpen={() => track('caution_open', { label: c.label })} right={c.who.map((w) => (
-          <View key={w.idx + w.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: PILL[w.idx % 4].fg }} />
-            <Text style={[X.body, { fontWeight: '600' }]}>{w.name}</Text>
+    <View style={{ paddingHorizontal: 20, paddingTop: 40 }}>
+      <Text style={[X.h2, { paddingBottom: 10 }]}>{c.title}</Text>
+      {c.list.map((r) => (
+        <View key={r.what} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 }}>
+          <View style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: r.ok ? PILL[3].bg : D.warnBg }}>
+            <Ionicons name={r.ok ? 'ellipse-outline' : 'close'} size={r.ok ? 20 : 24} color={r.ok ? PILL[3].fg : D.warn} accessibilityLabel={r.ok ? '상관없음' : '같이 먹지 않기'} />
           </View>
-        ))}>
-          <Text style={[X.small, { fontSize: 15, lineHeight: 23 }]}>{c.detail}</Text>
-        </FoldRow>
+          <View style={{ flex: 1 }}><Text style={X.h3}>{r.what}</Text><Text style={X.small}>{r.how}</Text></View>
+        </View>
       ))}
-      <FoldRow label="근거 자료" onOpen={() => track('caution_open', { label: '근거 자료' })} right={<Text style={[X.body, { color: D.sub }]}>식품의약품안전처</Text>}><Sources list={sources} /></FoldRow>
+      <Text style={[X.small, { paddingTop: 10 }]}>{c.why}</Text>
+      <Pressable onPress={() => { if (!open) track('source_open'); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <Text style={[X.small, { color: D.ink, fontWeight: '600' }]}>근거 자료 보기</Text><Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={14} color={D.ink} />
+      </Pressable>
+      {open && <Sources list={c.sources} />}
     </View>
   );
 }

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Button, Cautions, Failed, go, Header, Loading, Note, Sources, Thumb, TwoPills } from '@/components/dual';
 import { D, PILL, X } from '@/lib/design';
-import { amt, compare, fatNames, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
+import { amt, compare, fatCount, fatNames, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 /** 받침에 맞춰 '이/가' */
@@ -63,11 +63,11 @@ export default function Combo() {
   const empty = ps.filter((_, i) => !res.all[i]?.length);
   const known = res.all.filter((r) => r.length).length;
   const fatMix = isFatMix(res.all);
-  const title = fatMix ? '체지방 감소 제품끼리는 같이 먹지 않는 게 좋아요'
+  const title = fatMix ? (ps.length === 2 ? '이 두 제품은 같이 먹지 않는 게 좋아요' : `다이어트 제품 ${fatCount(res.all)}개는 같이 먹지 않는 게 좋아요`)
     : over.length ? `${over[0].ingredient}${iga(over[0].ingredient)} 하루 상한을 넘어요`
     : shared.length ? `겹치는 성분이 ${shared.length}가지 있어요`
     : known < 2 ? '아직 비교할 수 없어요' : '겹치는 성분을 찾지 못했어요';
-  const desc = fatMix ? '식약처는 가르시니아를 다른 체지방 감소 제품과 함께 먹지 않도록 안내해요. 계속 드시기 전에 의사나 약사와 상의해 보세요.'
+  const desc = fatMix ? `${fatCount(res.all) === 2 ? '둘 다' : '모두'} 다이어트 성분이 들어 있어요. 식약처는 가르시니아를 다른 다이어트(체지방 감소) 제품과 함께 먹지 말라고 안내해요.`
     : over.length ? '표시된 하루 섭취량대로 모두 드셨을 때 기준이에요. 계속 드시기 전에 의사나 약사와 상의해 보세요.'
     : shared.length ? '겹친다고 모두 문제가 되는 건 아니에요. 합치면 얼마나 되는지 확인해 보세요.'
     : known < 2 ? '성분 정보가 없는 제품이 있어요.' : '등록된 성분끼리 비교한 결과예요.';

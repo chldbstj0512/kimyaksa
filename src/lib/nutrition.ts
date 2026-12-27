@@ -101,34 +101,34 @@ export function compare(all: (Row[] | null)[]): Shared[] {
 export const GARCINIA = 'HCA(가르시니아)';
 export const GREEN_TEA = ['카테킨', 'EGCG', '녹차추출물'];
 const FAT = new Set([GARCINIA, ...GREEN_TEA, '후코잔틴', 'DamulinA']);
-export type Caution = { label: string; detail: string; who: { idx: number; name: string }[] };
+export type Caution = { ok: boolean; what: string; how: string };
 const SRC = {
   review: '식품의약품안전처, 2024년 건강기능식품 기능성 원료 재평가 결과 (2025.1.7)',
   recall: '식품의약품안전처, 가르시니아캄보지아 추출물 이상사례 제품 회수 발표 (2025.9)',
   notice: '식품의약품안전처, 「건강기능식품의 기준 및 규격」 개정안 행정예고 (2026.10.23)',
 };
 export const GARCINIA_SOURCE = SRC.review;
-/** 주의 항목별로 어느 제품(idx)의 어떤 원료가 해당하는지 모은다 */
-export function cautionsOf(all: Pick<Row, 'ingredient'>[][]): { list: Caution[]; count: number; sources: string[] } {
-  const pick = (names: string[], name: string) => all.flatMap((rows, idx) => (rows.some((r) => names.includes(r.ingredient)) ? [{ idx, name }] : []));
-  const g = pick([GARCINIA], '가르시니아');
-  const t = pick(GREEN_TEA, '카테킨');
-  const both = [...g, ...t].sort((a, b) => a.idx - b.idx);
-  if (!both.length) return { list: [], count: 0, sources: [] };
-  const list: Caution[] = [{
-    label: '간 주의', who: both,
-    detail: [g.length && '가르시니아는 드물게 간에 해를 끼칠 수 있어요.', t.length && '카테킨(녹차추출물)에도 같은 주의 문구가 추가될 예정이에요.'].filter(Boolean).join(' '),
-  }];
-  if (g.length) list.push({ label: '술 피하기', who: g, detail: '가르시니아를 드시는 동안에는 술을 피해 주세요.' });
-  list.push({
-    label: '함께 먹지 않기', who: both,
-    detail: [g.length && '가르시니아는 다른 체지방 감소 제품과 함께 먹지 않아요.', t.length && '카테킨에도 같은 내용이 추가될 예정이에요.'].filter(Boolean).join(' '),
-  });
-  list.push({ label: '약 먹으면 상담', who: both, detail: '간 질환이 있거나 드시는 약이 있다면 먼저 의사나 약사와 상의해 주세요.' });
-  return { list, count: Number(!!g.length) + Number(!!t.length), sources: [...(g.length ? [SRC.review, SRC.recall] : []), ...(t.length ? [SRC.notice] : [])] };
+/** "그래서 뭐랑 먹으면 안 되는데?"에 바로 답하는 목록 */
+export function cautionsOf(all: Pick<Row, 'ingredient'>[][]): { title: string; why: string; list: Caution[]; sources: string[] } | null {
+  const has = (names: string[]) => all.some((rows) => rows.some((r) => names.includes(r.ingredient)));
+  const g = has([GARCINIA]);
+  const t = has(GREEN_TEA);
+  if (!g && !t) return null;
+  const normal: Caution = { ok: true, what: '비타민 같은 일반 영양제', how: '이 주의와는 상관없어요' };
+  if (!g) return {
+    title: '카테킨, 뭐랑 같이 먹어도 될까요?', sources: [SRC.notice],
+    why: '카테킨(녹차추출물)은 드물게 간에 해를 끼칠 수 있다는 주의가 추가될 예정이에요. 간 질환이 있거나 약을 드신다면 먼저 상담해 주세요.',
+    list: [{ ok: false, what: '다른 다이어트 보조제', how: '하나만 골라 드세요' }, normal],
+  };
+  return {
+    title: '가르시니아, 뭐랑 같이 먹어도 될까요?', sources: t ? [SRC.review, SRC.recall, SRC.notice] : [SRC.review, SRC.recall],
+    why: '드물게 간에 해를 끼칠 수 있고, 다른 다이어트 성분과 함께 먹으면 부작용이 생길 우려가 있어요. 간 질환이 있거나 약을 드신다면 먼저 상담해 주세요.',
+    list: [{ ok: false, what: '다른 다이어트 보조제', how: '하나만 골라 드세요' }, { ok: false, what: '술', how: '드시는 동안 피해 주세요' }, normal],
+  };
 }
 /** 가르시니아 제품을 다른 체지방 감소 제품과 같이 고른 경우 */
-export const isFatMix = (all: Row[][]) => all.filter((rows) => rows.some((r) => FAT.has(r.ingredient))).length > 1 && all.some((rows) => rows.some((r) => r.ingredient === GARCINIA));
+export const fatCount = (all: Row[][]) => all.filter((rows) => rows.some((r) => FAT.has(r.ingredient))).length;
+export const isFatMix = (all: Row[][]) => fatCount(all) > 1 && all.some((rows) => rows.some((r) => r.ingredient === GARCINIA));
 /** 한 제품에 든 체지방 감소 원료의 쉬운 이름 */
 export function fatNames(rows: Pick<Row, 'ingredient'>[]) {
   const out = new Set<string>();

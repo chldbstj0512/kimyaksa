@@ -101,7 +101,7 @@ export function compare(all: (Row[] | null)[]): Shared[] {
 export const GARCINIA = 'HCA(가르시니아)';
 export const GREEN_TEA = ['카테킨', 'EGCG', '녹차추출물'];
 const FAT = new Set([GARCINIA, ...GREEN_TEA, '후코잔틴', 'DamulinA']);
-export type Caution = { text: string; sources: string[] };
+export type Caution = { name: string; points: string[]; sources: string[] };
 const SRC = {
   review: '식품의약품안전처, 2024년 건강기능식품 기능성 원료 재평가 결과 (2025.1.7)',
   recall: '식품의약품안전처, 가르시니아캄보지아 추출물 이상사례 제품 회수 발표 (2025.9)',
@@ -110,8 +110,8 @@ const SRC = {
 export function cautionsOf(rows: Pick<Row, 'ingredient'>[]): Caution[] {
   const has = (n: string) => rows.some((r) => r.ingredient === n);
   const out: Caution[] = [];
-  if (has(GARCINIA)) out.push({ text: '가르시니아는 드물게 간에 해를 끼칠 수 있어요. 드시는 동안 술을 피하고, 다른 체지방 감소 제품과 함께 드시지 마세요.', sources: [SRC.review, SRC.recall] });
-  if (GREEN_TEA.some(has)) out.push({ text: '녹차추출물(카테킨)에도 드물게 간에 해를 끼칠 수 있다는 주의와, 다른 체지방 감소 제품과 함께 먹지 말라는 내용이 추가될 예정이에요. 간 질환이 있거나 약을 드신다면 먼저 상담해 주세요.', sources: [SRC.notice] });
+  if (has(GARCINIA)) out.push({ name: '가르시니아', points: ['드물게 간에 해를 끼칠 수 있어요', '드시는 동안 술은 피해 주세요', '다른 체지방 감소 제품과 함께 먹지 않아요'], sources: [SRC.review, SRC.recall] });
+  if (GREEN_TEA.some(has)) out.push({ name: '녹차추출물(카테킨)', points: ['드물게 간에 해를 끼칠 수 있다는 주의가 추가될 예정이에요', '다른 체지방 감소 제품과 함께 먹지 말라는 내용도 예고됐어요', '간 질환이 있거나 약을 드신다면 먼저 상담해 주세요'], sources: [SRC.notice] });
   return out;
 }
 /** 가르시니아 제품을 다른 체지방 감소 제품과 같이 고른 경우 */

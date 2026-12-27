@@ -80,12 +80,23 @@ export function Sources({ list }: { list: string[] }) {
   );
 }
 
+/** 결론 상자와 겹쳐 보이지 않도록 상자 없이 원료별 목록으로 보여준다 */
 export function Cautions({ list }: { list: Caution[] }) {
   if (!list.length) return null;
   return (
-    <View style={{ marginHorizontal: 20, marginTop: 28, padding: 20, borderRadius: 20, backgroundColor: D.warnBg, gap: 10 }}>
-      <Text style={X.h3}>먹기 전에 알아두세요</Text>
-      {list.map((c) => <Text key={c.text} style={[X.small, { color: D.ink }]}>{c.text}</Text>)}
+    <View style={{ paddingHorizontal: 20, paddingTop: 36 }}>
+      <Text style={X.h2}>먹기 전에 알아두세요</Text>
+      {list.map((c, i) => (
+        <View key={c.name} style={{ paddingVertical: 18, gap: 10, borderTopWidth: i ? 1 : 0, borderColor: D.line }}>
+          <Text style={X.h3}>{c.name}</Text>
+          {c.points.map((t) => (
+            <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: D.ink, marginTop: 9 }} />
+              <Text style={[X.body, { flex: 1 }]}>{t}</Text>
+            </View>
+          ))}
+        </View>
+      ))}
       <Sources list={[...new Set(list.flatMap((c) => c.sources))]} />
     </View>
   );

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { back, Button, Failed, go, ItemRow, Loading, Thumb } from '@/components/dual';
 import { D, F, PILL, X } from '@/lib/design';
-import { searchItems, useItems, type Item } from '@/lib/nutrition';
+import { cleanQuery, searchItems, useItems, type Item } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 /** 검색. mode=combo 면 두 개를 고르고, with=ids 면 이미 고른 것에 하나를 더한다 */
@@ -18,7 +18,7 @@ export default function Find() {
 
   const list = useMemo(() => {
     if (!items) return [];
-    const base = q.trim() ? searchItems(items, q) : items.filter((x) => x.hasData).slice(0, 30);
+    const base = cleanQuery(q) ? searchItems(items, q) : items.filter((x) => x.hasData).slice(0, 30);
     return base.filter((x) => !picked.includes(x.id));
   }, [items, q, picked]);
   const chosen = picked.map((id) => items?.find((x) => x.id === id)).filter(Boolean) as Item[];
@@ -65,7 +65,7 @@ export default function Find() {
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => <ItemRow p={item} onPress={() => pick(item)} />}
           contentContainerStyle={{ paddingBottom: 40 }}
-          ListFooterComponent={q.trim().length > 1 ? (
+          ListFooterComponent={cleanQuery(q).length > 1 ? (
             <View style={{ padding: 20, gap: 12 }}>
               <Text style={X.small}>{list.length ? '찾는 제품이 없나요?' : `‘${q.trim()}’은 아직 없어요. 이름을 다르게 적어보거나 알려주세요.`}</Text>
               <Button tone="line" label={sent === q.trim() ? '알려주셔서 고마워요' : '이 제품 추가해 주세요'} disabled={sent === q.trim()} onPress={() => { track('missing_product', { q: q.trim().slice(0, 60) }); setSent(q.trim()); }} />

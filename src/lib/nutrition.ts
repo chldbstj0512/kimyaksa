@@ -55,7 +55,10 @@ export async function loadRows(id: number): Promise<Row[]> {
 }
 
 const norm = (s: string) => s.toLowerCase().replace(/[\s·&()\-_/]/g, '');
-export function searchItems(items: Item[], q: string) {
+/** 한글을 치는 도중의 낱자(멀티ㅂ)는 빼고 찾는다 */
+export const cleanQuery = (q: string) => q.replace(/[ㄱ-ㅎㅏ-ㅣ]+/g, '').trim();
+export function searchItems(items: Item[], raw: string) {
+  const q = cleanQuery(raw);
   const words = q.split(/\s+/).map(norm).filter(Boolean);
   if (!words.length) return [];
   const all = norm(q);

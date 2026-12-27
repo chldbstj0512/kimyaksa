@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button, Cautions, Failed, go, Header, Loading, Note, Thumb } from '@/components/dual';
 import type { Purpose } from '@/data/ingredientInfo';
 import { D, PILL, X } from '@/lib/design';
-import { amt, cautionsOf, infoOf, isOver, loadRows, pctOf, upperOf, useItems, type Row } from '@/lib/nutrition';
+import { amt, infoOf, isOver, loadRows, pctOf, upperOf, useItems, type Row } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 const A = PILL[0];
@@ -65,7 +65,7 @@ export default function ProductPage() {
               ))}</View>
             </View>
 
-            <Cautions list={cautionsOf(rows)} />
+            <Cautions all={[rows]} />
             {purposes.length > 0 && (
               <View style={{ paddingTop: 44, gap: 16 }}>
                 <Text style={[X.h2, { paddingHorizontal: 20 }]}>어디에 관련된 성분일까요?</Text>

@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { D, F, PILL, X } from '@/lib/design';
-import type { Caution, Item } from '@/lib/nutrition';
+import { cautionsOf, type Item, type Row } from '@/lib/nutrition';
 import { imageUrl } from '@/lib/supabase';
+import { track } from '@/lib/track';
 
 export const go = (path: string) => router.push(path as never);
 export const back = () => (router.canGoBack() ? router.back() : router.replace('/' as never));
@@ -74,30 +75,43 @@ export const Note = ({ children }: { children: ReactNode }) => <Text style={[X.c
 export function Sources({ list }: { list: string[] }) {
   return (
     <View style={{ borderLeftWidth: 2, borderColor: '#cfd3dc', paddingLeft: 12, gap: 4 }}>
-      <Text style={[X.cap, { color: D.sub, fontWeight: '600' }]}>근거 자료</Text>
       {list.map((t) => <Text key={t} style={[X.cap, { color: D.sub }]}>{t}</Text>)}
     </View>
   );
 }
 
-/** 결론 상자와 겹쳐 보이지 않도록 상자 없이 원료별 목록으로 보여준다 */
-export function Cautions({ list }: { list: Caution[] }) {
+function FoldRow({ label, right, children, onOpen }: { label: string; right: ReactNode; children: ReactNode; onOpen?: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Pressable onPress={() => { if (!open) onOpen?.(); setOpen(!open); }} accessibilityRole="button" accessibilityState={{ expanded: open }} style={{ borderBottomWidth: 1, borderColor: D.line }}>
+      <View style={{ minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <Text style={X.body}>{label}</Text>
+        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', columnGap: 12 }}>{right}</View>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={D.muted} />
+      </View>
+      {open && <View style={{ paddingBottom: 16 }}>{children}</View>}
+    </Pressable>
+  );
+}
+
+/** 항목은 왼쪽, 해당 원료는 오른쪽에 한 줄로. 점 색은 그 원료가 든 제품의 색 */
+export function Cautions({ all }: { all: Pick<Row, 'ingredient'>[][] }) {
+  const { list, count, sources } = cautionsOf(all);
   if (!list.length) return null;
   return (
     <View style={{ paddingHorizontal: 20, paddingTop: 36 }}>
-      <Text style={X.h2}>먹기 전에 알아두세요</Text>
-      {list.map((c, i) => (
-        <View key={c.name} style={{ paddingVertical: 18, gap: 10, borderTopWidth: i ? 1 : 0, borderColor: D.line }}>
-          <Text style={X.h3}>{c.name}</Text>
-          {c.points.map((t) => (
-            <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
-              <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: D.ink, marginTop: 9 }} />
-              <Text style={[X.body, { flex: 1 }]}>{t}</Text>
-            </View>
-          ))}
-        </View>
+      <Text style={[X.h2, { paddingBottom: 6 }]}>주의할 성분 {count}</Text>
+      {list.map((c) => (
+        <FoldRow key={c.label} label={c.label} onOpen={() => track('caution_open', { label: c.label })} right={c.who.map((w) => (
+          <View key={w.idx + w.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: PILL[w.idx % 4].fg }} />
+            <Text style={[X.body, { fontWeight: '600' }]}>{w.name}</Text>
+          </View>
+        ))}>
+          <Text style={[X.small, { fontSize: 15, lineHeight: 23 }]}>{c.detail}</Text>
+        </FoldRow>
       ))}
-      <Sources list={[...new Set(list.flatMap((c) => c.sources))]} />
+      <FoldRow label="근거 자료" onOpen={() => track('caution_open', { label: '근거 자료' })} right={<Text style={[X.body, { color: D.sub }]}>식품의약품안전처</Text>}><Sources list={sources} /></FoldRow>
     </View>
   );
 }

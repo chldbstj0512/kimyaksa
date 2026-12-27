@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Button, Cautions, Failed, go, Header, Loading, Note, Sources, Thumb, TwoPills } from '@/components/dual';
 import { D, PILL, X } from '@/lib/design';
-import { amt, cautionsOf, compare, fatNames, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
+import { amt, compare, fatNames, isFatMix, loadRows, useItems, type Item, type Row, type Shared } from '@/lib/nutrition';
 import { track } from '@/lib/track';
 
 /** 받침에 맞춰 '이/가' */
@@ -109,7 +109,7 @@ export default function Combo() {
           {ids.length < 4 && <Pressable onPress={() => { track('combo_add_more', { n: ids.length }); go(`/find?with=${ids.join(',')}`); }} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><Text style={X.h3}>+ 하나 더 넣기</Text></Pressable>}
         </View>
 
-        <Cautions list={cautionsOf(res.all.flat())} />
+        <Cautions all={res.all} />
         {solo.length > 0 && (
           <View style={{ paddingHorizontal: 20, paddingTop: 28 }}>
             <Text style={X.h2}>한 제품만으로 상한을 넘는 성분</Text>

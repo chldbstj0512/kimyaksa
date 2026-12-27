@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, Failed, go, Header, ItemRow, Loading, Sources } from '@/components/dual';
+import { Button, Failed, go, Header, ItemRow, Loading } from '@/components/dual';
 import { useCatalog } from '@/lib/catalog';
 import { groupNames, isHidden } from '@/lib/cautions';
 import { D, X } from '@/lib/design';
@@ -29,8 +29,6 @@ export default function ThemePage() {
   const has = (ings: string[]) => !!rule && ings.some((x) => rule.ingredients.includes(x));
   const kinds = [ALL, ...cat.rules.filter((r) => r.avoid_groups.includes(theme.group_key)).map((r) => r.short_name)];
   const list = all.filter(({ names }) => kind === ALL || names.includes(kind));
-  const main = all.filter(({ p }) => has(p.ings));
-  const hiddenCount = rule ? main.filter(({ p }) => isHidden(p.name, rule)).length : 0;
   const toggle = (id: number) => {
     const on = picked.includes(id);
     if (!on) track('select_product', { product_id: id, nth: picked.length + 1, from: `theme:${slug}` });
@@ -45,14 +43,6 @@ export default function ThemePage() {
           <Text style={X.hero}>{theme.title}</Text>
           <Text style={[X.body, { color: D.sub }]}>{theme.subtitle}</Text>
         </View>
-
-        {rule && (
-          <View style={{ marginHorizontal: 20, marginTop: 24, padding: 20, borderRadius: 20, backgroundColor: D.warnBg, gap: 10 }}>
-            <Text style={X.h3}>{rule.short_name} 제품은 {group.label} 없이 따로 드세요</Text>
-            {hiddenCount > 0 && <Text style={[X.small, { color: D.ink }]}>여기 있는 {rule.short_name} 제품 {main.length}개 중 {hiddenCount}개는 이름에 {rule.short_name} 표시가 없어요. 모르고 겹쳐 먹기 쉬워요.</Text>}
-            <Sources list={rule.sources.slice(0, 1)} />
-          </View>
-        )}
 
         <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingTop: 28, paddingBottom: 8 }}>
           {kinds.map((k) => {

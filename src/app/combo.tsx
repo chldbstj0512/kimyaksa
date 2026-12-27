@@ -139,7 +139,7 @@ export default function Combo() {
 
         <View style={{ padding: 20, paddingTop: 40, gap: 10 }}>
           {asked ? (
-            <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: PILL[1].bg, gap: 4 }}><Text style={X.h3}>의견 고마워요</Text><Text style={X.small}>약사 확인은 아직 준비 중인 기능이에요. 원하는 분이 많은지 먼저 살펴보고 있어요. 지금 궁금한 점은 가까운 약국에 물어봐 주세요.</Text></View>
+            <View accessibilityLiveRegion="polite" style={{ padding: 20, borderRadius: 20, backgroundColor: PILL[1].bg, gap: 4 }}><Text style={X.h3}>약사 확인은 준비 중이에요</Text><Text style={X.small}>급하면 가까운 약국에 이 화면을 보여주세요.</Text></View>
           ) : <Button label="약사에게도 확인받고 싶어요" onPress={() => { track('pharmacist_want', { ids, over: over.length, shared: shared.length }); setAsked(true); }} />}
           <Button tone="line" label={copied ? '링크를 복사했어요' : '결과 공유하기'} onPress={share} />
           <Pressable onPress={() => { track('combo_restart'); go('/'); }} accessibilityRole="button" style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}><Text style={[X.small, { color: D.ink, fontWeight: '600' }]}>다른 영양제 확인하기</Text></Pressable>

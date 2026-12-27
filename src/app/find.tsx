@@ -69,7 +69,7 @@ export default function Find() {
           ListFooterComponent={cleanQuery(q).length > 1 ? (
             <View style={{ padding: 20, gap: 12 }}>
               <Text style={X.small}>{list.length ? '찾는 제품이 없나요?' : `‘${q.trim()}’은 아직 없어요. 이름을 다르게 적어보거나 알려주세요.`}</Text>
-              <Button tone="line" label={sent === q.trim() ? '알려주셔서 고마워요' : '이 제품 추가해 주세요'} disabled={sent === q.trim()} onPress={() => { track('missing_product', { q: q.trim().slice(0, 60) }); setSent(q.trim()); }} />
+              <Button tone="line" label={sent === q.trim() ? '추가 요청했어요' : '이 제품 추가해 주세요'} disabled={sent === q.trim()} onPress={() => { track('missing_product', { q: q.trim().slice(0, 60) }); setSent(q.trim()); }} />
             </View>
           ) : undefined}
         />
